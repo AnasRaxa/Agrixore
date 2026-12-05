@@ -248,7 +248,19 @@
     "weatherCredit": "Weather data: Open-Meteo.com",
     "disclaimer": "Agrixore gives advisory information only. It does not replace an agriculture expert.",
     "myLocation": "My location",
-    "modelExperimental": "Version {{version}} (experimental)"
+    "modelExperimental": "Version {{version}} (experimental)",
+    "storage": {
+      "unavailable": "This browser does not show storage details.",
+      "used": "Space used: {{used}}",
+      "usedOfQuota": "Space used: {{used}} of about {{quota}} available",
+      "protected": "Your saved data is protected from automatic deletion.",
+      "notProtected": "The browser may delete saved scans when the phone is low on space. Install the app to help protect them.",
+      "unit": {
+        "kb": "KB",
+        "mb": "MB",
+        "gb": "GB"
+      }
+    }
   },
   "install": {
     "title": "Install Agrixore",

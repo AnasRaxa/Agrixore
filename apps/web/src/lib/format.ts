@@ -7,6 +7,17 @@ export function formatNumber(value: number, lang: Lang, maximumFractionDigits = 
   return new Intl.NumberFormat(LOCALES[lang], { maximumFractionDigits }).format(value);
 }
 
+export type ByteUnit = 'kb' | 'mb' | 'gb';
+
+const KIB = 1024;
+
+/** Splits a byte count into a localized amount and a unit key (`settings.storage.unit.<unit>`). */
+export function formatBytes(bytes: number, lang: Lang): { amount: string; unit: ByteUnit } {
+  if (bytes >= KIB ** 3) return { amount: formatNumber(bytes / KIB ** 3, lang, 1), unit: 'gb' };
+  if (bytes >= KIB ** 2) return { amount: formatNumber(bytes / KIB ** 2, lang, 1), unit: 'mb' };
+  return { amount: formatNumber(Math.max(0, bytes) / KIB, lang, 0), unit: 'kb' };
+}
+
 export function formatTime(timestamp: number, lang: Lang): string {
   return new Intl.DateTimeFormat(LOCALES[lang], { hour: 'numeric', minute: '2-digit', day: 'numeric', month: 'short' }).format(timestamp);
 }

@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react';
+import { requestPersistentStorage } from './storage';
 
 interface BeforeInstallPromptEvent extends Event {
   prompt(): Promise<void>;
@@ -18,6 +19,8 @@ window.addEventListener('beforeinstallprompt', (event) => {
 window.addEventListener('appinstalled', () => {
   deferred = null;
   notify();
+  // F-PLAT-01: once installed, ask the browser not to evict scan history.
+  void requestPersistentStorage();
 });
 
 function subscribe(listener: () => void) {
