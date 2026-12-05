@@ -7,8 +7,10 @@ import { initI18n } from './i18n';
 import { useSettings } from './db/settings';
 import { App } from './app/App';
 import './lib/install';
+import { initPersistentStorage } from './lib/storage';
 
 async function boot() {
+  initPersistentStorage();
   await useSettings.getState().load();
   await initI18n(useSettings.getState().language);
   createRoot(document.getElementById('root') as HTMLElement).render(

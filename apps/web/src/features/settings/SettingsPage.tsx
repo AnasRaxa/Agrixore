@@ -8,6 +8,8 @@ import { PlacePicker } from '../../components/PlacePicker';
 import { db } from '../../db/db';
 import { scanRepo } from '../../db/scans';
 import { useSettings, type Settings } from '../../db/settings';
+import { formatBytes } from '../../lib/format';
+import { readStorageUsage, type StorageUsage } from '../../lib/storage';
 import { readManifest } from '../../ml/classifier';
 
 const APP_VERSION = '0.1.0';
@@ -18,6 +20,40 @@ function Group({ title, children }: { title: string; children: ReactNode }) {
       <h2 className="font-semibold text-canopy">{title}</h2>
       {children}
     </section>
+  );
+}
+
+/** undefined while loading, null when the browser gives no estimate. */
+function useStorageUsage() {
+  const [usage, setUsage] = useState<StorageUsage | null | undefined>(undefined);
+  const [version, setVersion] = useState(0);
+  useEffect(() => {
+    let active = true;
+    void readStorageUsage().then((u) => { if (active) setUsage(u); });
+    return () => { active = false; };
+  }, [version]);
+  return { usage, refresh: () => setVersion((v) => v + 1) };
+}
+
+function StorageSummary({ usage }: { usage: StorageUsage | null | undefined }) {
+  const { t, i18n } = useTranslation();
+  if (usage === undefined) return <p className="text-muted">{t('common.loading')}</p>;
+  if (usage === null) return <p className="text-muted">{t('settings.storage.unavailable')}</p>;
+  const lang: Lang = i18n.language === 'ur' ? 'ur' : 'en';
+  const size = (bytes: number) => {
+    const { amount, unit } = formatBytes(bytes, lang);
+    return `${amount} ${t(`settings.storage.unit.${unit}`)}`;
+  };
+  return (
+    <div className="space-y-2 text-[0.95rem]">
+      <p>
+        {usage.quotaBytes
+          ? t('settings.storage.usedOfQuota', { used: size(usage.usedBytes), quota: size(usage.quotaBytes) })
+          : t('settings.storage.used', { used: size(usage.usedBytes) })}
+      </p>
+      {usage.persisted === true && <p className="text-muted">{t('settings.storage.protected')}</p>}
+      {usage.persisted === false && <Notice>{t('settings.storage.notProtected')}</Notice>}
+    </div>
   );
 }
 
@@ -32,11 +68,20 @@ export function SettingsPage() {
     return () => { active = false; };
   }, []);
 
+  const { usage: storage, refresh: refreshStorage } = useStorageUsage();
+
   const toggleCrop = (c: CropId) => void s.update({ crops: s.crops.includes(c) ? s.crops.filter((x) => x !== c) : [...s.crops, c] });
+
+  async function clearHistory() {
+    if (!window.confirm(t('settings.confirmClearHistory'))) return;
+    await scanRepo.clear();
+    refreshStorage();
+  }
 
   async function clearAll() {
     if (!window.confirm(t('settings.confirmClearAll'))) return;
     await Promise.all([db.scans.clear(), db.weatherCache.clear(), db.priceCache.clear(), db.priceTargets.clear()]);
+    refreshStorage();
   }
 
   return (
@@ -79,8 +124,9 @@ export function SettingsPage() {
       </Group>
 
       <Group title={t('settings.data')}>
+        <StorageSummary usage={storage} />
         <div className="grid gap-3">
-          <Button variant="soft" onClick={() => { if (window.confirm(t('settings.confirmClearHistory'))) void scanRepo.clear(); }}>{t('settings.clearHistory')}</Button>
+          <Button variant="soft" onClick={() => void clearHistory()}>{t('settings.clearHistory')}</Button>
           <Button variant="danger" onClick={() => void clearAll()}>{t('settings.clearAll')}</Button>
         </div>
       </Group>
