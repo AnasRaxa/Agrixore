@@ -7,3 +7,4 @@ export * from './districts';
 export * from './dates';
 export * from './priceEntry';
 export * from './notices';
+export * from './market';

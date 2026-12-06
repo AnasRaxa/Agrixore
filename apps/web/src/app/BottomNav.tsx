@@ -8,7 +8,7 @@ export function BottomNav() {
   const { t } = useTranslation();
   return (
     <nav aria-label="Main" className="safe-bottom fixed inset-x-0 bottom-0 z-10 border-t border-line bg-surface lg:hidden">
-      <ul className="mx-auto grid max-w-xl grid-cols-4 gap-1 px-2 py-1.5">
+      <ul className="mx-auto grid max-w-xl grid-cols-5 gap-1 px-1 py-1.5">
         {NAV_ITEMS.map(({ to, key, Icon, end }) => (
           <li key={key}>
             <NavLink

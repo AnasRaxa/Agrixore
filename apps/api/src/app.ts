@@ -9,7 +9,7 @@ import helmet from 'helmet';
 import type { Logger } from 'pino';
 import { pinoHttp } from 'pino-http';
 import type { Config } from './config/env';
-import { createSessions } from './lib/session';
+import { createFarmerSessions, createSessions } from './lib/session';
 import { errorHandler, notFound } from './middleware/errorHandler';
 import { AuthService } from './modules/admin/authService';
 import { CatalogService } from './modules/admin/catalogService';
@@ -19,6 +19,10 @@ import { adminRouter } from './modules/admin/routes';
 import type { AdminUserRepo } from './modules/admin/userRepo';
 import { healthRouter } from './modules/health/routes';
 import { mandiRouter } from './modules/mandi/routes';
+import { InMemoryMarketRepo } from './modules/market/inMemoryRepo';
+import type { MarketRepo } from './modules/market/repo';
+import { marketRouter } from './modules/market/routes';
+import { MarketService, type MarketOptions } from './modules/market/service';
 import { InMemoryNoticeRepo } from './modules/notices/inMemoryRepo';
 import type { NoticeRepo } from './modules/notices/repo';
 import { noticesRouter } from './modules/notices/routes';
@@ -32,12 +36,16 @@ export interface AppDeps {
   mandiRepo: MandiRepo;
   /** Kisan Board notices. Defaults to an empty in-memory store. */
   noticeRepo?: NoticeRepo;
+  /** Marketplace accounts, ads and photos. Defaults to an empty in-memory store. Needs config.jwtSecret. */
+  marketRepo?: MarketRepo;
+  /** Test hooks for the marketplace (clock, cheaper password hashing). */
+  marketOptions?: MarketOptions;
   /** Admin dashboard support. It is enabled only when this is given and config.jwtSecret is set. */
   admin?: { users: AdminUserRepo; prices: MandiAdminRepo & MandiCatalogRepo; /** Clock for tests. */ now?: () => Date };
 }
 
 /** Builds the Express app. No side effects (no listening, no database connection), so tests can call it freely. */
-export function createApp({ config, logger, mandiRepo, noticeRepo = new InMemoryNoticeRepo(), admin }: AppDeps): express.Express {
+export function createApp({ config, logger, mandiRepo, noticeRepo = new InMemoryNoticeRepo(), marketRepo = new InMemoryMarketRepo(), marketOptions, admin }: AppDeps): express.Express {
   const app = express();
   app.disable('x-powered-by');
   // Behind one reverse proxy in production (needed for correct client IPs in rate limiting).
@@ -57,22 +65,32 @@ export function createApp({ config, logger, mandiRepo, noticeRepo = new InMemory
   );
   app.use(helmet());
   app.use(
-    cors({
-      // Requests without an Origin header (curl, server-to-server) are allowed; browsers must be on the allowlist.
-      origin: (origin, callback) => callback(null, !origin || config.corsOrigins.includes(origin)),
-      methods: ['GET', 'HEAD', 'OPTIONS'],
-      maxAge: 600,
-    }),
+    cors((req, callback) =>
+      callback(null, {
+        // Requests without an Origin header (curl, server-to-server) are allowed; browsers must be on the allowlist.
+        origin: (origin, cb) => cb(null, !origin || config.corsOrigins.includes(origin)),
+        // Only the marketplace takes writes from the farmer app (signed in with a token header, never a cookie).
+        ...(req.url.startsWith('/api/v1/market/')
+          ? { methods: ['GET', 'HEAD', 'OPTIONS', 'POST', 'PUT', 'DELETE'], allowedHeaders: ['Content-Type', 'Authorization'] }
+          : { methods: ['GET', 'HEAD', 'OPTIONS'] }),
+        maxAge: 600,
+      }),
+    ),
   );
-  app.use(rateLimit({ windowMs: 60_000, limit: config.rateLimitPerMin, standardHeaders: 'draft-7', legacyHeaders: false }));
+  // Ad photos are cached for good, so they do not count towards the per-minute limit.
+  app.use(rateLimit({ windowMs: 60_000, limit: config.rateLimitPerMin, standardHeaders: 'draft-7', legacyHeaders: false, skip: (req) => req.method === 'GET' && req.path.startsWith('/api/v1/market/photos/') }));
+  // Ads carry up to three small photos; every other request stays under the normal small limit.
+  app.use('/api/v1/market/my/ads', express.json({ limit: '2mb' }));
   app.use(express.json({ limit: '100kb' }));
 
   app.use('/api/v1/health', healthRouter({ repo: mandiRepo }));
   app.use('/api/v1/mandi', mandiRouter(new MandiService(mandiRepo)));
   const notices = new NoticeService(noticeRepo, admin?.now);
   app.use('/api/v1/notices', noticesRouter(notices));
+  const market = config.jwtSecret ? new MarketService(marketRepo, createFarmerSessions(config.jwtSecret), { ...marketOptions, now: marketOptions?.now ?? admin?.now }) : undefined;
+  if (market) app.use('/api/v1/market', marketRouter(market));
 
-  if (admin && config.jwtSecret) {
+  if (admin && config.jwtSecret && market) {
     app.use(cookieParser());
     const auth = new AuthService(admin.users, createSessions(config.jwtSecret, config.adminSessionHours));
     // Only failed sign-ins count, so a real admin is not locked out by their own successful logins.
@@ -86,7 +104,7 @@ export function createApp({ config, logger, mandiRepo, noticeRepo = new InMemory
     });
     app.use(
       '/api/v1/admin',
-      adminRouter({ config, auth, prices: new AdminPriceService(admin.prices, admin.prices, admin.now), catalog: new CatalogService(admin.prices), notices, loginLimiter }),
+      adminRouter({ config, auth, prices: new AdminPriceService(admin.prices, admin.prices, admin.now), catalog: new CatalogService(admin.prices), notices, market, loginLimiter }),
     );
 
     // The built dashboard is served from the same site as the API, so its sign-in cookie is first-party.
