@@ -1,5 +1,5 @@
 import Dexie, { type EntityTable } from 'dexie';
-import type { CropChoice, Prediction, ScanState } from '@agrixore/shared';
+import type { CommodityDto, CropChoice, MarketDto, Prediction, ScanState } from '@agrixore/shared';
 import type { Forecast } from '../features/weather/types';
 import type { PriceRow } from '../features/mandi/types';
 import type { CropCheck } from '../ml/cropCheck';
@@ -32,7 +32,14 @@ export interface ScanRecord {
 }
 
 export interface WeatherCacheRecord { locationKey: string; data: Forecast; fetchedAt: number }
-export interface PriceCacheRecord { queryKey: string; rows: PriceRow[]; fetchedAt: number }
+export interface PriceCacheRecord {
+  queryKey: string;
+  rows: PriceRow[];
+  fetchedAt: number;
+  /** Crops and mandis from the server (names in both languages). Optional fields only: no schema or index change. */
+  commodities?: CommodityDto[];
+  markets?: MarketDto[];
+}
 
 export interface PriceTarget {
   id: string;

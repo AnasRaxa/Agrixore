@@ -1,17 +1,18 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Check, History as HistoryIcon } from 'lucide-react';
 import { useState } from 'react';
-import { COMMODITY_IDS, todayInPakistan, type AdminPriceDto, type CommodityId, type PriceInput } from '@agrixore/shared';
+import { Link } from 'react-router-dom';
+import { todayInPakistan, type AdminCommodityDto, type AdminMarketDto, type AdminPriceDto, type PriceInput } from '@agrixore/shared';
 import { ApiError, api } from '../api';
-import { COMMODITY_LABEL, DISTRICTS, districtLabel } from '../labels';
-import { draftFromPrevious, draftFromRecords, emptyDraft, fillBlanks, isBlank, rowsEqual, toBatch, type Draft, type RowDraft } from '../lib/entry';
+import { districtLabel, marketsByDistrict, unitLabel, useCommodities, useMarkets } from '../catalog';
+import { draftFromPrevious, draftFromRecords, fillBlanks, isBlank, rowOf, rowsEqual, toBatch, type Draft, type RowDraft } from '../lib/entry';
 import { formatDate } from '../lib/format';
 import { Button, Card, Notice, Spinner, inputClass } from './ui';
 
-export interface Target { district: string; date: string }
+export interface Target { market: string; date: string }
 
-/** One commodity per row: name, three prices, status. On a phone the name sits above a row of three inputs. */
-const ROW = 'grid grid-cols-3 gap-x-2 gap-y-1 sm:grid-cols-[6rem_repeat(3,minmax(0,1fr))_8rem] sm:items-start sm:gap-x-3';
+/** One crop per row: name, three prices, status. On a phone the name sits above a row of three inputs. */
+const ROW = 'grid grid-cols-3 gap-x-2 gap-y-1 sm:grid-cols-[8rem_repeat(3,minmax(0,1fr))_8rem] sm:items-start sm:gap-x-3';
 
 interface Props {
   target: Target;
@@ -22,74 +23,104 @@ interface Props {
 }
 
 export function PriceEntryForm({ target, onTarget, nonce, sectionRef }: Props) {
-  const { district, date } = target;
+  const { market, date } = target;
   const today = todayInPakistan();
   const dateProblem = !date ? 'Choose a date.' : date > today ? 'The date cannot be in the future.' : null;
+  const commodities = useCommodities();
+  const markets = useMarkets();
+  const shownMarkets = markets.data?.filter((m) => m.active) ?? [];
+  const shownCrops = commodities.data?.filter((c) => c.active) ?? [];
+  const chosen = shownMarkets.find((m) => m.id === market);
 
-  // All saved prices of the district (newest first), so the form can show today's values and offer the previous ones.
+  // All saved prices of the mandi (newest first), so the form can show the day's values and offer the previous ones.
   const history = useQuery({
-    queryKey: ['prices', 'district', district],
-    queryFn: () => api.prices({ district, limit: 200 }),
-    enabled: !!district,
+    queryKey: ['prices', 'market', market],
+    queryFn: () => api.prices({ market, limit: 200 }),
+    enabled: !!chosen,
     refetchOnWindowFocus: false,
   });
+
+  const loading = commodities.isPending || markets.isPending;
+  const failed = commodities.isError || markets.isError;
 
   return (
     <Card>
       <section ref={sectionRef} aria-labelledby="set-prices" tabIndex={-1} className="outline-none">
         <h2 id="set-prices" className="text-lg font-bold text-canopy">Set prices</h2>
-        <p className="mb-4 text-sm text-muted">Enter the prices you collected for one district and one market day. All prices are in PKR per 40 kg.</p>
+        <p className="mb-4 text-sm text-muted">Enter the prices you collected at one mandi on one market day.</p>
 
-        <div className="mb-4 grid gap-3 sm:grid-cols-2">
-          <div>
-            <label htmlFor="entry-district" className="mb-1 block text-sm font-medium">District</label>
-            <select id="entry-district" value={district} onChange={(e) => onTarget({ ...target, district: e.target.value })} className={inputClass}>
-              <option value="">Choose a district…</option>
-              {DISTRICTS.map((d) => <option key={d.id} value={d.id}>{d.name.en}</option>)}
-            </select>
-          </div>
-          <div>
-            <label htmlFor="entry-date" className="mb-1 block text-sm font-medium">Market date</label>
-            <input id="entry-date" type="date" max={today} value={date} onChange={(e) => onTarget({ ...target, date: e.target.value })} className={inputClass} />
-          </div>
-        </div>
+        {loading && <Spinner />}
+        {failed && <Notice tone="error" live>Could not load the crops and mandis. Please refresh the page.</Notice>}
+        {!loading && !failed && shownMarkets.length === 0 && (
+          <Notice tone="warn">There are no mandis yet. <Link to="/mandis" className="font-semibold underline">Add a mandi</Link> first, then come back to enter its prices.</Notice>
+        )}
+        {!loading && !failed && shownMarkets.length > 0 && shownCrops.length === 0 && (
+          <Notice tone="warn">All crops are hidden or deleted. <Link to="/crops" className="font-semibold underline">Add or show a crop</Link> first.</Notice>
+        )}
 
-        {dateProblem && <Notice tone="warn" live>{dateProblem}</Notice>}
-        {!district && !dateProblem && <p className="text-sm text-muted">Choose a district to start.</p>}
-        {district && !dateProblem && history.isPending && <Spinner label="Loading saved prices" />}
-        {district && !dateProblem && history.isError && <Notice tone="error" live>Could not load the saved prices. Please try again.</Notice>}
-        {district && !dateProblem && history.data && <EntryGrid key={`${district}|${date}|${nonce}`} district={district} date={date} records={history.data.items} />}
+        {!loading && !failed && shownMarkets.length > 0 && shownCrops.length > 0 && (
+          <>
+            <div className="mb-4 grid gap-3 sm:grid-cols-2">
+              <div>
+                <label htmlFor="entry-market" className="mb-1 block text-sm font-medium">Mandi</label>
+                <select id="entry-market" value={chosen ? market : ''} onChange={(e) => onTarget({ ...target, market: e.target.value })} className={inputClass}>
+                  <option value="">Choose a mandi…</option>
+                  {marketsByDistrict(shownMarkets).map((g) => (
+                    <optgroup key={g.districtId} label={g.label}>
+                      {g.markets.map((m) => <option key={m.id} value={m.id}>{m.name.en}</option>)}
+                    </optgroup>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label htmlFor="entry-date" className="mb-1 block text-sm font-medium">Market date</label>
+                <input id="entry-date" type="date" max={today} value={date} onChange={(e) => onTarget({ ...target, date: e.target.value })} className={inputClass} />
+              </div>
+            </div>
+
+            {dateProblem && <Notice tone="warn" live>{dateProblem}</Notice>}
+            {!chosen && !dateProblem && <p className="text-sm text-muted">Choose a mandi to start.</p>}
+            {chosen && !dateProblem && history.isPending && <Spinner label="Loading saved prices" />}
+            {chosen && !dateProblem && history.isError && <Notice tone="error" live>Could not load the saved prices. Please try again.</Notice>}
+            {chosen && !dateProblem && history.data && (
+              <EntryGrid key={`${market}|${date}|${nonce}|${shownCrops.map((c) => c.id).join()}`} market={chosen} date={date} crops={shownCrops} records={history.data.items} />
+            )}
+          </>
+        )}
       </section>
     </Card>
   );
 }
 
-function EntryGrid({ district, date, records }: { district: string; date: string; records: AdminPriceDto[] }) {
+function EntryGrid({ market, date, crops, records }: { market: AdminMarketDto; date: string; crops: AdminCommodityDto[]; records: AdminPriceDto[] }) {
   const qc = useQueryClient();
-  const saved = draftFromRecords(records.filter((r) => r.marketDate === date));
-  const previous = draftFromPrevious(records, date);
+  const ids = crops.map((c) => c.id);
+  const saved = draftFromRecords(ids, records.filter((r) => r.marketDate === date));
+  const previous = draftFromPrevious(ids, records, date);
   const [draft, setDraft] = useState<Draft>(saved);
-  const [errors, setErrors] = useState<Partial<Record<CommodityId, string>>>({});
+  const [errors, setErrors] = useState<Record<string, string>>({});
   const [message, setMessage] = useState<string | null>(null);
+  const where = `${market.name.en} (${districtLabel(market.districtId)})`;
 
   // Only rows that are new or different from what is already saved get sent.
-  const changed = emptyDraft();
-  for (const id of COMMODITY_IDS) if (!isBlank(draft[id]) && !rowsEqual(draft[id], saved[id])) changed[id] = draft[id];
-  const changedCount = COMMODITY_IDS.filter((id) => !isBlank(changed[id])).length;
-  const canFill = COMMODITY_IDS.some((id) => isBlank(draft[id]) && !isBlank(previous[id]));
+  const changed: Draft = {};
+  for (const id of ids) if (!isBlank(rowOf(draft, id)) && !rowsEqual(rowOf(draft, id), rowOf(saved, id))) changed[id] = rowOf(draft, id);
+  const changedCount = Object.keys(changed).length;
+  const canFill = ids.some((id) => isBlank(rowOf(draft, id)) && !isBlank(rowOf(previous, id)));
 
   const save = useMutation({
     mutationFn: (prices: PriceInput[]) => api.savePrices({ prices }),
     onSuccess: (done) => {
       setErrors({});
-      setMessage(`Saved ${done.length} ${done.length === 1 ? 'price' : 'prices'} for ${districtLabel(district)} on ${formatDate(date)}.`);
+      setMessage(`Saved ${done.length} ${done.length === 1 ? 'price' : 'prices'} for ${where} on ${formatDate(date)}.`);
       void qc.invalidateQueries({ queryKey: ['prices'] });
       void qc.invalidateQueries({ queryKey: ['summary'] });
+      void qc.invalidateQueries({ queryKey: ['catalog'] }); // price counts
     },
     onError: (e, prices) => {
       setMessage(null);
       // Show the server's field messages on the right rows ("prices.2.modal" refers to the third price sent).
-      const next: Partial<Record<CommodityId, string>> = {};
+      const next: Record<string, string> = {};
       if (e instanceof ApiError) for (const d of e.details ?? []) {
         const i = Number(/^prices\.(\d+)\./.exec(d.path)?.[1]);
         const id = prices[i]?.commodityId;
@@ -99,27 +130,31 @@ function EntryGrid({ district, date, records }: { district: string; date: string
     },
   });
 
-  const edit = (id: CommodityId, field: keyof RowDraft, value: string) => {
-    setDraft((d) => ({ ...d, [id]: { ...d[id], [field]: value } }));
-    setErrors((e) => ({ ...e, [id]: undefined }));
+  const edit = (id: string, field: keyof RowDraft, value: string) => {
+    setDraft((d) => ({ ...d, [id]: { ...rowOf(d, id), [field]: value } }));
+    setErrors((e) => {
+      const rest = { ...e };
+      delete rest[id];
+      return rest;
+    });
     setMessage(null);
   };
 
   const submit = () => {
-    const { prices, errors: found } = toBatch(changed, district, date);
+    const { prices, errors: found } = toBatch(ids, changed, market.id, date);
     setErrors(found);
     setMessage(null);
     if (Object.keys(found).length === 0 && prices.length > 0) save.mutate(prices);
   };
 
-  const status = (id: CommodityId) => {
-    const row = draft[id];
-    if (isBlank(row)) return isBlank(saved[id]) ? '' : 'Not changed';
-    if (isBlank(saved[id])) return 'New';
-    return rowsEqual(row, saved[id]) ? 'Saved' : 'Changed';
+  const status = (id: string) => {
+    const row = rowOf(draft, id);
+    if (isBlank(row)) return isBlank(rowOf(saved, id)) ? '' : 'Not changed';
+    if (isBlank(rowOf(saved, id))) return 'New';
+    return rowsEqual(row, rowOf(saved, id)) ? 'Saved' : 'Changed';
   };
 
-  const hasSaved = COMMODITY_IDS.some((id) => !isBlank(saved[id]));
+  const hasSaved = ids.some((id) => !isBlank(rowOf(saved, id)));
   const serverError = save.isError && Object.keys(errors).length === 0 ? (save.error instanceof ApiError ? save.error.message : 'Could not save. Please try again.') : null;
 
   return (
@@ -131,11 +166,13 @@ function EntryGrid({ district, date, records }: { district: string; date: string
         </Button>
       )}
 
-      <div role="group" aria-label={`Prices for ${districtLabel(district)} on ${formatDate(date)}`}>
+      <div role="group" aria-label={`Prices for ${where} on ${formatDate(date)}`}>
         <div className={`${ROW} hidden border-b border-line text-sm text-muted sm:grid`} aria-hidden="true">
-          <span>Commodity</span><span>Lowest</span><span>Typical</span><span>Highest</span><span>Status</span>
+          <span>Crop</span><span>Lowest</span><span>Typical</span><span>Highest</span><span>Status</span>
         </div>
-        {COMMODITY_IDS.map((id) => {
+        {crops.map((crop) => {
+          const id = crop.id;
+          const label = crop.name.en;
           const badge = (
             <>
               {status(id) === 'Saved' && <span className="inline-flex items-center gap-1 font-semibold text-leaf"><Check aria-hidden="true" className="size-4" />Saved</span>}
@@ -146,8 +183,11 @@ function EntryGrid({ district, date, records }: { district: string; date: string
           );
           return (
             <div key={id} role="group" aria-labelledby={`c-${id}`} className={`${ROW} border-b border-line/60 py-3 last:border-0`}>
-              <div className="col-span-3 flex items-center justify-between sm:col-span-1 sm:block sm:pt-2">
-                <span id={`c-${id}`} className="font-semibold">{COMMODITY_LABEL[id]}</span>
+              <div className="col-span-3 flex items-center justify-between sm:col-span-1 sm:block sm:pt-1">
+                <span>
+                  <span id={`c-${id}`} className="block font-semibold">{label}</span>
+                  <span className="block text-xs text-muted">PKR {unitLabel(crop.unit)}</span>
+                </span>
                 <span className="text-xs sm:hidden">{badge}</span>
               </div>
               {(['min', 'modal', 'max'] as const).map((field) => {
@@ -159,10 +199,10 @@ function EntryGrid({ district, date, records }: { district: string; date: string
                       type="text"
                       inputMode="numeric"
                       autoComplete="off"
-                      aria-label={`${COMMODITY_LABEL[id]} ${word} price`}
+                      aria-label={`${label} ${word} price`}
                       aria-invalid={errors[id] ? true : undefined}
                       aria-describedby={errors[id] ? `err-${id}` : undefined}
-                      value={draft[id][field]}
+                      value={rowOf(draft, id)[field]}
                       onChange={(e) => edit(id, field, e.target.value)}
                       className={`${inputClass} tabular-nums ${errors[id] ? 'border-clay' : ''}`}
                     />
@@ -178,7 +218,7 @@ function EntryGrid({ district, date, records }: { district: string; date: string
         })}
       </div>
 
-      <p className="mt-3 text-sm text-muted">Leave a row empty to skip that commodity. Emptying a saved row does not delete it; use Delete in the history below.</p>
+      <p className="mt-3 text-sm text-muted">Leave a row empty to skip that crop. Emptying a saved row does not delete it; use Delete in the history below.</p>
 
       <div className="mt-4 flex flex-wrap items-center gap-3">
         <Button onClick={submit} disabled={changedCount === 0 || save.isPending}>
@@ -191,3 +231,4 @@ function EntryGrid({ district, date, records }: { district: string; date: string
     </div>
   );
 }
+

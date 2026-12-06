@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useTranslation } from 'react-i18next';
-import { Bell, FlaskConical, Trash2, TrendingUp } from 'lucide-react';
+import { Bell, FlaskConical, MapPin, Trash2, TrendingUp } from 'lucide-react';
 import { Button } from '../../components/Button';
 import { Chip } from '../../components/Chip';
 import { Notice } from '../../components/Notice';
@@ -9,24 +9,41 @@ import { useSettings } from '../../db/settings';
 import { formatDate, formatNumber, formatTime } from '../../lib/format';
 import { PLACES } from '../../lib/locations';
 import { evaluateTargets, targetRepo } from './targets';
-import { COMMODITIES, type PriceRow } from './types';
+import { nearestFirst, unitKey } from './nearby';
+import type { PriceRow } from './types';
 import { usePrices } from './usePrices';
 
 export function MandiPage() {
   const { t } = useTranslation();
   const lang = useSettings((s) => s.language);
-  const { rows, fetchedAt, allSample } = usePrices();
+  const place = useSettings((s) => s.place);
+  const { rows, commodities, markets, fetchedAt, allSample } = usePrices();
   const liveTargets = useLiveQuery(() => targetRepo.list(), []);
   const targets = useMemo(() => liveTargets ?? [], [liveTargets]);
-  const [commodity, setCommodity] = useState<string>(COMMODITIES[0]);
+  const myCrops = useSettings((s) => s.crops);
+  const [picked, setPicked] = useState<string | null>(null);
+  // The picked crop; else the first crop the farmer grows; else the first one (also when the admin has since hidden the picked crop).
+  const has = (id: string | null | undefined): id is string => !!id && commodities.some((c) => c.id === id);
+  const commodity = has(picked) ? picked : (myCrops.find(has) ?? commodities[0]?.id ?? '');
   const [district, setDistrict] = useState('all');
   const [alertFor, setAlertFor] = useState<string | null>(null);
   const [direction, setDirection] = useState<'above' | 'below'>('above');
   const [targetPrice, setTargetPrice] = useState('');
 
-  const districtIds = useMemo(() => Array.from(new Set(rows.map((r) => r.districtId))), [rows]);
   const districtName = (id: string) => PLACES.find((p) => p.id === id)?.name[lang] ?? id;
-  const visible = rows.filter((r) => r.commodityId === commodity && (district === 'all' || r.districtId === district));
+  const commodityName = (id: string) => commodities.find((c) => c.id === id)?.name[lang] ?? t(`mandi.commodity.${id}`, { defaultValue: id });
+  const marketName = (id: string | undefined) => (id ? markets.find((m) => m.id === id)?.name[lang] : undefined);
+  // Nearest first, worked out on the phone from the farmer's saved location (no network needed).
+  const districtIds = useMemo(
+    () => nearestFirst(Array.from(new Set(rows.map((r) => r.districtId))), place, (id) => id, (id) => id),
+    [rows, place],
+  );
+  const visible = nearestFirst(
+    rows.filter((r) => r.commodityId === commodity && (district === 'all' || r.districtId === district)),
+    place,
+    (r) => r.districtId,
+    (r) => marketName(r.marketId) ?? r.marketId ?? '',
+  );
   const hits = useMemo(() => evaluateTargets(rows, targets), [rows, targets]);
   // A district can have more than one market, so the market (when known) keeps keys unique.
   const rowKey = (r: PriceRow) => `${r.commodityId}-${r.districtId}-${r.marketId ?? (r.sample ? 'sample' : 'real')}`;
@@ -45,6 +62,9 @@ export function MandiPage() {
       <div>
         <h1 className="text-2xl font-bold text-canopy lg:text-3xl">{t('mandi.title')}</h1>
         <p className="text-sm text-muted">{t('mandi.unit')}</p>
+        {place && rows.length > 1 && (
+          <p className="mt-1 flex items-center gap-1 text-sm text-muted"><MapPin aria-hidden="true" className="size-4 shrink-0" />{t('mandi.nearestFirst')}</p>
+        )}
       </div>
 
       {visibleSample && (
@@ -56,14 +76,14 @@ export function MandiPage() {
 
       {hits.map((h) => (
         <Notice key={h.target.id} icon={<Bell aria-hidden="true" className="size-5" />}>
-          {t('mandi.targetHit', { commodity: t(`mandi.commodity.${h.row.commodityId}`), district: districtName(h.row.districtId), price: formatNumber(h.row.modal, lang) })}
+          {t('mandi.targetHit', { commodity: commodityName(h.row.commodityId), district: districtName(h.row.districtId), price: formatNumber(h.row.modal, lang) })}
         </Notice>
       ))}
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[18rem_minmax(0,1fr)] lg:grid-rows-[auto_1fr] lg:items-start lg:gap-x-10 lg:gap-y-8">
       <div className="min-w-0 space-y-4 lg:col-start-1 lg:row-start-1">
       <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 lg:mx-0 lg:flex-wrap lg:overflow-visible lg:px-0">
-        {COMMODITIES.map((c) => <Chip key={c} selected={commodity === c} onClick={() => setCommodity(c)}>{t(`mandi.commodity.${c}`)}</Chip>)}
+        {commodities.map((c) => <Chip key={c.id} selected={commodity === c.id} onClick={() => setPicked(c.id)}>{c.name[lang]}</Chip>)}
       </div>
 
       <label className="block">
@@ -83,7 +103,8 @@ export function MandiPage() {
           <li key={rowKey(r)} className="min-w-0 rounded-2xl border border-line bg-surface p-4 lg:p-5">
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
-                <p className="break-words font-semibold text-canopy">{districtName(r.districtId)}</p>
+                <p className="break-words font-semibold text-canopy">{marketName(r.marketId) ?? districtName(r.districtId)}</p>
+                {marketName(r.marketId) && <p className="text-sm text-muted">{districtName(r.districtId)}</p>}
                 {r.marketDate && <p className="text-sm text-muted">{t('mandi.marketDate', { date: formatDate(r.marketDate, lang) })}</p>}
                 {r.sample && (
                   <p className="mt-1 inline-flex items-center gap-1 rounded-full bg-grain-tint px-2.5 py-0.5 text-xs font-semibold text-grain">
@@ -95,6 +116,7 @@ export function MandiPage() {
               <div className="shrink-0 text-end">
                 <p className="text-2xl font-bold tabular-nums text-leaf">{formatNumber(r.modal, lang)}</p>
                 <p className="text-xs text-muted">{t('mandi.modal')}</p>
+                <p className="text-xs text-muted">{t(unitKey(r.unit))}</p>
               </div>
             </div>
             <div className="mt-3 flex items-center justify-between gap-3 rounded-xl bg-tint px-3 py-2 text-sm tabular-nums">
@@ -146,7 +168,7 @@ export function MandiPage() {
             {targets.map((tg) => (
               <li key={tg.id} className="flex items-center justify-between gap-3 rounded-2xl border border-line bg-surface px-4 py-3">
                 <span className="min-w-0">
-                  {t(`mandi.commodity.${tg.commodityId}`)}, {districtName(tg.district)}
+                  {commodityName(tg.commodityId)}, {districtName(tg.district)}
                   <span className="block text-sm text-muted">
                     {tg.direction === 'above' ? t('mandi.alertAbove') : t('mandi.alertBelow')} {formatNumber(tg.target, lang)}
                   </span>

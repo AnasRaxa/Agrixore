@@ -4,7 +4,8 @@ import { createApp } from './app';
 import { loadConfig } from './config/env';
 import { connectMongo, disconnectMongo, ensureIndexes } from './db/connect';
 import { hashPassword } from './lib/password';
-import type { MandiAdminRepo } from './modules/admin/priceRepo';
+import { CatalogService } from './modules/admin/catalogService';
+import type { MandiAdminRepo, MandiCatalogRepo } from './modules/admin/priceRepo';
 import type { AdminUserRepo } from './modules/admin/userRepo';
 import { InMemoryAdminUserRepo } from './modules/admin/userRepo.memory';
 import { MongoAdminUserRepo } from './modules/admin/userRepo.mongo';
@@ -16,7 +17,7 @@ import { emptyData, sampleData } from './modules/mandi/seed';
 const config = loadConfig();
 const logger = pino({ level: config.logLevel, redact: ['req.headers.authorization', 'req.headers.cookie'] });
 
-let mandiRepo: MandiRepo & MandiAdminRepo;
+let mandiRepo: MandiRepo & MandiAdminRepo & MandiCatalogRepo;
 let adminUsers: AdminUserRepo;
 if (config.mongoUri) {
   await connectMongo(config.mongoUri);
@@ -31,6 +32,9 @@ if (config.mongoUri) {
   adminUsers = memoryUsers;
   logger.warn({ sampleData: config.seedSampleMandi }, 'No MONGODB_URI set: using in-memory data (not persistent)');
 }
+
+// A new database starts with the default crops; mandis are added by the admin.
+await new CatalogService(mandiRepo).ensureDefaults();
 
 // By default the API also serves the built admin dashboard (apps/admin/dist) when it exists.
 const adminStaticDir = config.adminStaticDir ?? fileURLToPath(new URL('../../admin/dist', import.meta.url));
