@@ -8,5 +8,7 @@ export function dayLabel(date: string, lang: Lang, t: TFunction): string {
 }
 
 export function describeAlert(alert: WeatherAlert, lang: Lang, t: TFunction): string {
-  return t(`weather.alert.${alert.type}`, { day: dayLabel(alert.date, lang, t) });
+  const day = dayLabel(alert.date, lang, t);
+  if (alert.days > 1) return t(`weather.alertDays.${alert.type}`, { day, count: alert.days });
+  return t(`weather.alert.${alert.type}`, { day });
 }
