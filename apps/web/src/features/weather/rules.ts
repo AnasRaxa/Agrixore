@@ -34,15 +34,24 @@ export function irrigationAdvice(daily: DailyForecast[], today: string = todayIn
   return based(d0, 'usual');
 }
 
-/** Heavy rain, frost and heatwave banners computed from the cached forecast (no push in Phase 1). Past days are ignored. */
+/**
+ * Heavy rain, frost and heatwave banners computed from the cached forecast (no push in Phase 1). Past days are ignored.
+ * At most one banner per kind: a cold week gives one frost banner that says how many days, not seven banners.
+ */
 export function weatherAlerts(daily: DailyForecast[], today: string = todayInKarachi()): WeatherAlert[] {
+  const tests: [WeatherAlert['type'], (d: DailyForecast) => boolean][] = [
+    ['heavyRain', (d) => d.rainMm >= ALERT_THRESHOLDS.heavyRainMm],
+    ['frost', (d) => d.tMin <= ALERT_THRESHOLDS.frostMinC],
+    ['heatwave', (d) => d.tMax >= ALERT_THRESHOLDS.heatwaveMaxC],
+  ];
+  const days = upcomingDays(daily, today);
   const alerts: WeatherAlert[] = [];
-  for (const d of upcomingDays(daily, today)) {
-    if (d.rainMm >= ALERT_THRESHOLDS.heavyRainMm) alerts.push({ type: 'heavyRain', date: d.date });
-    if (d.tMin <= ALERT_THRESHOLDS.frostMinC) alerts.push({ type: 'frost', date: d.date });
-    if (d.tMax >= ALERT_THRESHOLDS.heatwaveMaxC) alerts.push({ type: 'heatwave', date: d.date });
+  for (const [type, hit] of tests) {
+    const matching = days.filter(hit);
+    if (matching.length > 0) alerts.push({ type, date: matching[0].date, days: matching.length });
   }
-  return alerts;
+  // Soonest first, so the home screen shows the most urgent one.
+  return alerts.sort((a, b) => a.date.localeCompare(b.date));
 }
 
 /** WMO weather interpretation codes grouped into simple conditions. */

@@ -42,6 +42,14 @@ describe('weatherAlerts', () => {
     const types = weatherAlerts([day({ rainMm: 50 }), day({ tMin: 0 }), day({ tMax: 44 })], TODAY).map((a) => a.type);
     expect(types).toEqual(['heavyRain', 'frost', 'heatwave']);
   });
+  it('gives one banner per kind for a cold week, with the first day and the number of days', () => {
+    const week = Array.from({ length: 7 }, (_, i) => day({ date: `2026-07-${String(10 + i).padStart(2, '0')}`, tMin: 0 }));
+    expect(weatherAlerts(week, TODAY)).toEqual([{ type: 'frost', date: TODAY, days: 7 }]);
+  });
+  it('lists the soonest alert first', () => {
+    const types = weatherAlerts([day(), tomorrow({ tMax: 44 }), day({ date: '2026-07-12', rainMm: 50 })], TODAY).map((a) => a.type);
+    expect(types).toEqual(['heatwave', 'heavyRain']);
+  });
   it('returns nothing on a calm week', () => expect(weatherAlerts([day(), tomorrow()], TODAY)).toEqual([]));
   it('does not alert about days that are already over', () => {
     expect(weatherAlerts([day({ date: '2026-07-08', rainMm: 60, tMax: 45 }), day()], TODAY)).toEqual([]);

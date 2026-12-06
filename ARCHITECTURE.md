@@ -401,7 +401,8 @@ interface DiseaseContent {
     cultural: L10nList;
     organic: L10nList;
     chemical: Array<{
-      activeIngredient: string;      // generic name, no brands
+      activeIngredient: string;      // generic name, no brands (English, stable)
+      label: L10n;                   // what the farmer reads, in both languages
       note: L10n;                    // how/when, from reviewed sources only
       dosage?: L10n;                 // ONLY when reviewStatus === 'reviewed'
       preHarvestIntervalDays?: number;

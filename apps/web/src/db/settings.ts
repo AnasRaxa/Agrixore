@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import type { CropChoice, CropId, Lang } from '@agrixore/shared';
 import { db } from './db';
 import { i18n } from '../i18n';
+import { newId } from '../lib/id';
 
 export interface Place { id: string; name: { en: string; ur: string }; lat: number; lon: number; source: 'list' | 'gps' }
 
@@ -26,7 +27,7 @@ function defaultSettings(): Settings {
     textSize: 'normal',
     theme: 'light',
     onboardingDone: false,
-    deviceId: crypto.randomUUID(),
+    deviceId: newId(),
     lastCrop: null,
     installDismissed: false,
   };

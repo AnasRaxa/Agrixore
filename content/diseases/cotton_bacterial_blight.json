@@ -54,6 +54,10 @@
     "chemical": [
       {
         "activeIngredient": "Copper-based product, only if advised by an agriculture expert",
+        "label": {
+          "en": "Copper-based product, only if advised by an agriculture expert",
+          "ur": "تانبے (کاپر) والی دوا، صرف زرعی ماہر کے مشورے پر"
+        },
         "note": {
           "en": "Copper sprays may slow the spread but do not cure infected tissue. Ask your extension officer for the product and timing.",
           "ur": "کاپر والی دوا پھیلاؤ سست کر سکتی ہے لیکن متاثرہ حصے کا علاج نہیں کرتی۔ مصنوعات اور وقت کے لیے اپنے توسیعی افسر سے پوچھیں۔"
@@ -63,7 +67,7 @@
   },
   "reviewStatus": "draft",
   "sources": [],
-  "version": 1,
+  "version": 2,
   "safety": {
     "en": [
       "Read and follow the product label.",

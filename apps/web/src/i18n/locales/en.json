@@ -51,7 +51,6 @@
     "locationHint": "We use this for weather and prices.",
     "useGps": "Use my location",
     "locating": "Finding your location…",
-    "gpsFailed": "We could not get your location. Choose a district instead.",
     "pickPlace": "Or choose a district",
     "placeholder": "Select a district"
   },
@@ -181,7 +180,12 @@
       "snow": "Snow",
       "storm": "Thunderstorm"
     },
-    "today": "Today"
+    "today": "Today",
+    "alertDays": {
+      "heavyRain": "Heavy rain expected on {{count}} days, starting {{day}}",
+      "frost": "Frost possible on {{count}} days, starting {{day}}",
+      "heatwave": "Very hot weather expected on {{count}} days, starting {{day}}"
+    }
   },
   "mandi": {
     "title": "Mandi prices",
@@ -213,7 +217,8 @@
       "onion": "Onion",
       "potato": "Potato",
       "tomato": "Tomato"
-    }
+    },
+    "sampleSomeBody": "Cards marked Sample show example numbers, not real prices. Real prices are shown where we have them."
   },
   "settings": {
     "title": "Settings",
@@ -222,7 +227,6 @@
     "location": "My location",
     "useGps": "Use my location",
     "locating": "Finding your location…",
-    "gpsFailed": "We could not get your location.",
     "chooseDistrict": "Choose a district",
     "textSize": "Text size",
     "size": {
@@ -247,7 +251,6 @@
     "modelInstalled": "Version {{version}}",
     "weatherCredit": "Weather data: Open-Meteo.com",
     "disclaimer": "Agrixore gives advisory information only. It does not replace an agriculture expert.",
-    "myLocation": "My location",
     "modelExperimental": "Version {{version}} (experimental)",
     "storage": {
       "unavailable": "This browser does not show storage details.",
@@ -260,12 +263,29 @@
         "mb": "MB",
         "gb": "GB"
       }
-    }
+    },
+    "contentVersion": "Advice content version {{version}} ({{reviewed}} of {{total}} topics reviewed by an expert)",
+    "sources": "Data sources",
+    "pricesCredit": "Mandi prices: entered by the Agrixore team. Cards marked Sample are example numbers.",
+    "modelDataCredit": "The disease model was trained on these public photo collections:",
+    "licenses": "Open-source licenses",
+    "licensesIntro": "Agrixore is built with these open-source libraries and fonts. Thank you to their authors."
   },
   "install": {
     "title": "Install Agrixore",
     "body": "Add it to your home screen to open it quickly and use it without internet.",
     "action": "Install",
     "dismiss": "Not now"
+  },
+  "place": {
+    "near": "My location, near {{district}} ({{km}} km)",
+    "coords": "My location ({{lat}}, {{lon}})",
+    "error": {
+      "denied": "Location permission is off. Allow location for this site in your browser settings, or choose a district below.",
+      "unavailable": "Your phone could not find its position. Turn on location (GPS), go outdoors and try again, or choose a district below.",
+      "timeout": "Finding your location took too long. Try again outdoors, or choose a district below.",
+      "insecure": "Location works only when the app is opened from its secure https:// link. Choose a district below.",
+      "unsupported": "This browser cannot share your location. Choose a district below."
+    }
   }
 }

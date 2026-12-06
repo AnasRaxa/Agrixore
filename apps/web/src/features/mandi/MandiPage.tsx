@@ -15,7 +15,7 @@ import { usePrices } from './usePrices';
 export function MandiPage() {
   const { t } = useTranslation();
   const lang = useSettings((s) => s.language);
-  const { rows, fetchedAt, isSample } = usePrices();
+  const { rows, fetchedAt, allSample } = usePrices();
   const liveTargets = useLiveQuery(() => targetRepo.list(), []);
   const targets = useMemo(() => liveTargets ?? [], [liveTargets]);
   const [commodity, setCommodity] = useState<string>(COMMODITIES[0]);
@@ -28,7 +28,9 @@ export function MandiPage() {
   const districtName = (id: string) => PLACES.find((p) => p.id === id)?.name[lang] ?? id;
   const visible = rows.filter((r) => r.commodityId === commodity && (district === 'all' || r.districtId === district));
   const hits = useMemo(() => evaluateTargets(rows, targets), [rows, targets]);
-  const rowKey = (r: PriceRow) => `${r.commodityId}-${r.districtId}`;
+  // A district can have more than one market, so the market (when known) keeps keys unique.
+  const rowKey = (r: PriceRow) => `${r.commodityId}-${r.districtId}-${r.marketId ?? (r.sample ? 'sample' : 'real')}`;
+  const visibleSample = visible.some((r) => r.sample);
 
   async function saveAlert(row: PriceRow) {
     const value = Number(targetPrice);
@@ -45,12 +47,12 @@ export function MandiPage() {
         <p className="text-sm text-muted">{t('mandi.unit')}</p>
       </div>
 
-      {isSample && (
+      {visibleSample && (
         <Notice tone="warn" icon={<FlaskConical aria-hidden="true" className="size-5" />} title={t('mandi.sampleTitle')}>
-          {t('mandi.sampleBody')}
+          {allSample ? t('mandi.sampleBody') : t('mandi.sampleSomeBody')}
         </Notice>
       )}
-      {!isSample && fetchedAt && <p className="text-sm text-muted">{t('common.updated', { time: formatTime(fetchedAt, lang) })}</p>}
+      {!allSample && fetchedAt && <p className="text-sm text-muted">{t('common.updated', { time: formatTime(fetchedAt, lang) })}</p>}
 
       {hits.map((h) => (
         <Notice key={h.target.id} icon={<Bell aria-hidden="true" className="size-5" />}>
@@ -82,7 +84,13 @@ export function MandiPage() {
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
                 <p className="break-words font-semibold text-canopy">{districtName(r.districtId)}</p>
-                <p className="text-sm text-muted">{r.marketDate ? t('mandi.marketDate', { date: formatDate(r.marketDate, lang) }) : t('mandi.sample')}</p>
+                {r.marketDate && <p className="text-sm text-muted">{t('mandi.marketDate', { date: formatDate(r.marketDate, lang) })}</p>}
+                {r.sample && (
+                  <p className="mt-1 inline-flex items-center gap-1 rounded-full bg-grain-tint px-2.5 py-0.5 text-xs font-semibold text-grain">
+                    <FlaskConical aria-hidden="true" className="size-3.5" />
+                    {t('mandi.sample')}
+                  </p>
+                )}
               </div>
               <div className="shrink-0 text-end">
                 <p className="text-2xl font-bold tabular-nums text-leaf">{formatNumber(r.modal, lang)}</p>
@@ -143,7 +151,7 @@ export function MandiPage() {
                     {tg.direction === 'above' ? t('mandi.alertAbove') : t('mandi.alertBelow')} {formatNumber(tg.target, lang)}
                   </span>
                 </span>
-                <button type="button" aria-label={t('common.delete')} onClick={() => void targetRepo.remove(tg.id)} className="grid size-11 place-items-center rounded-full text-clay">
+                <button type="button" aria-label={t('common.delete')} onClick={() => void targetRepo.remove(tg.id)} className="grid size-12 place-items-center rounded-full text-clay">
                   <Trash2 aria-hidden="true" className="size-5" />
                 </button>
               </li>

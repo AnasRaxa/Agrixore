@@ -205,13 +205,16 @@ describe('what farmers see (the existing public endpoints)', () => {
     await agent.delete(`/api/v1/admin/prices/${saved.body.data[0].id}`);
     expect((await request(app).get('/api/v1/mandi/prices/latest')).body.data).toEqual([]);
   });
-  it('keeps sample rows flagged and separate from real ones, and never edits the shared sample data', async () => {
+  it('shows the real price instead of the sample one, keeps other sample rows flagged, and never edits the shared sample data', async () => {
     const before = sampleData.prices.length;
     const { app } = await buildAdminApp({ data: sampleData });
     const agent = await signedInAgent(app);
     await agent.put('/api/v1/admin/prices').send({ prices: [price()] });
     const rows = (await request(app).get('/api/v1/mandi/prices/latest?commodity=wheat&district=lahore')).body.data as Array<{ sample: boolean; source: string }>;
-    expect(rows.map((r) => [r.source, r.sample]).sort()).toEqual([['manual', false], ['sample', true]]);
+    expect(rows.map((r) => [r.source, r.sample])).toEqual([['manual', false]]);
+    const elsewhere = (await request(app).get('/api/v1/mandi/prices/latest?commodity=wheat&district=multan')).body.data as Array<{ sample: boolean }>;
+    expect(elsewhere.length).toBeGreaterThan(0);
+    expect(elsewhere.every((r) => r.sample)).toBe(true);
     expect(sampleData.prices).toHaveLength(before);
     expect((await agent.get('/api/v1/admin/prices')).body.meta.total).toBe(1); // sample rows are not manageable here
   });

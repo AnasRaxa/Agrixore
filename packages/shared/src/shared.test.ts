@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { convertArea, toScanState, type Prediction } from './index';
+import { convertArea, preferRealPrices, toScanState, type Prediction } from './index';
 
 const p = (kind: Prediction['kind'], probability: number): Prediction => ({ classId: 'x', kind, probability });
 
@@ -54,5 +54,16 @@ describe('shared lists and helpers', () => {
   it('adds days across month ends', () => {
     expect(addDays('2026-10-31', 1)).toBe('2026-11-01');
     expect(addDays('2026-03-01', -1)).toBe('2026-02-28');
+  });
+});
+
+describe('preferRealPrices', () => {
+  const r = (commodityId: string, districtId: string, sample: boolean) => ({ commodityId, districtId, sample });
+  it('drops sample rows where a real price exists for the same commodity and district', () => {
+    expect(preferRealPrices([r('wheat', 'multan', true), r('wheat', 'multan', false), r('wheat', 'multan', false)])).toEqual([r('wheat', 'multan', false), r('wheat', 'multan', false)]);
+  });
+  it('keeps sample rows for other commodities and districts', () => {
+    const rows = [r('wheat', 'multan', false), r('rice', 'multan', true), r('wheat', 'lahore', true)];
+    expect(preferRealPrices(rows)).toEqual(rows);
   });
 });

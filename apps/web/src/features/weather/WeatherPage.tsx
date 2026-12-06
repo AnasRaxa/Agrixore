@@ -49,7 +49,7 @@ export function WeatherPage() {
           onClick={refresh}
           disabled={!online || isFetching}
           aria-label={t('weather.refresh')}
-          className="grid size-11 place-items-center rounded-full bg-tint text-canopy disabled:opacity-50"
+          className="grid size-12 place-items-center rounded-full bg-tint text-canopy disabled:opacity-50"
         >
           <RefreshCw aria-hidden="true" className={cn('size-5', isFetching && 'animate-spin')} />
         </button>

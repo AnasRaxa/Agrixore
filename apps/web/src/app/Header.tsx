@@ -10,12 +10,12 @@ export function Header() {
   const language = useSettings((s) => s.language);
   const update = useSettings((s) => s.update);
   const online = useOnline();
-  const iconButton = 'grid size-11 place-items-center rounded-full text-ink hover:bg-tint';
+  const iconButton = 'grid size-12 place-items-center rounded-full text-ink hover:bg-tint';
 
   return (
     <header className="safe-top sticky top-0 z-10 bg-paper/95 backdrop-blur lg:hidden">
       <div className="flex items-center justify-between gap-2 px-4 py-2">
-        <Link to="/" className="flex min-h-11 items-center gap-2.5 font-bold text-canopy">
+        <Link to="/" className="flex min-h-12 items-center gap-2.5 font-bold text-canopy">
           <Logo />
           <span className="text-lg">{t('app.name')}</span>
         </Link>
@@ -30,7 +30,7 @@ export function Header() {
           <Link to="/settings" className={iconButton} aria-label={t('common.settings')}><Settings aria-hidden="true" className="size-5" /></Link>
           <button
             type="button"
-            className="ms-1 min-h-11 rounded-full border border-line bg-surface px-3 text-sm font-semibold text-canopy"
+            className="ms-1 min-h-12 rounded-full border border-line bg-surface px-3 text-sm font-semibold text-canopy"
             aria-label={t('header.switchLanguage')}
             onClick={() => void update({ language: language === 'ur' ? 'en' : 'ur' })}
           >

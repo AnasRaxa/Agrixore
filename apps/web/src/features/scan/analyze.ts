@@ -1,6 +1,7 @@
 import { toScanState, type CropChoice } from '@agrixore/shared';
 import { db, type ScanRecord } from '../../db/db';
 import { trimOldImages } from '../../db/scans';
+import { newId } from '../../lib/id';
 import { decodeImage, resizeToBlob } from '../../lib/image';
 import { classify } from '../../ml/classifier';
 import { PhotoRejectedError, inspectBitmap } from './photoCheck';
@@ -22,7 +23,7 @@ export async function analyzeAndSave(file: File, crop: CropChoice): Promise<stri
 
   const top = result.predictions[0];
   const record: ScanRecord = {
-    id: crypto.randomUUID(),
+    id: newId(),
     createdAt: Date.now(),
     crop,
     topClassId: top?.classId ?? 'unknown',

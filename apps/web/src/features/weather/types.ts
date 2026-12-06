@@ -16,5 +16,6 @@ export interface Forecast {
 export type IrrigationKind = 'rainingNow' | 'skipToday' | 'skipTomorrow' | 'hot' | 'rainPossible' | 'cool' | 'usual';
 /** The advice plus the forecast numbers it was based on, so the screen can show why. */
 export interface IrrigationAdvice { kind: IrrigationKind; tMax: number; rainProb: number; rainMm: number }
-export interface WeatherAlert { type: 'heavyRain' | 'frost' | 'heatwave'; date: string }
+/** One alert per kind: `date` is the first affected day, `days` how many upcoming days are affected. */
+export interface WeatherAlert { type: 'heavyRain' | 'frost' | 'heatwave'; date: string; days: number }
 export type ConditionKey = 'clear' | 'partly' | 'cloudy' | 'fog' | 'drizzle' | 'rain' | 'snow' | 'storm';
