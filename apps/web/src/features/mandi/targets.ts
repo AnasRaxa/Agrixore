@@ -1,4 +1,5 @@
 import { db, type PriceTarget } from '../../db/db';
+import { newId } from '../../lib/id';
 import type { PriceRow } from './types';
 
 export interface TargetHit { target: PriceTarget; row: PriceRow }
@@ -17,7 +18,7 @@ export function evaluateTargets(rows: PriceRow[], targets: PriceTarget[]): Targe
 }
 
 export const targetRepo = {
-  add: (t: Omit<PriceTarget, 'id' | 'active'>) => db.priceTargets.add({ ...t, id: crypto.randomUUID(), active: true }),
+  add: (t: Omit<PriceTarget, 'id' | 'active'>) => db.priceTargets.add({ ...t, id: newId(), active: true }),
   remove: (id: string) => db.priceTargets.delete(id),
   list: () => db.priceTargets.toArray(),
 };
