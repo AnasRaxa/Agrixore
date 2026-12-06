@@ -52,6 +52,10 @@
     "chemical": [
       {
         "activeIngredient": "Foliar fungicide, only if advised by an agriculture expert",
+        "label": {
+          "en": "Foliar fungicide, only if advised by an agriculture expert",
+          "ur": "پتوں پر چھڑکنے والی پھپھوندی کش دوا، صرف زرعی ماہر کے مشورے پر"
+        },
         "note": {
           "en": "Used only when the attack is heavy. Ask your extension officer for the product and timing.",
           "ur": "صرف شدید حملے میں استعمال ہوتا ہے۔ مصنوعات اور وقت کے لیے اپنے توسیعی افسر سے پوچھیں۔"
@@ -61,7 +65,7 @@
   },
   "reviewStatus": "draft",
   "sources": [],
-  "version": 1,
+  "version": 2,
   "safety": {
     "en": [
       "Read and follow the product label.",

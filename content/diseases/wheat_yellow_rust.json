@@ -52,6 +52,10 @@
     "chemical": [
       {
         "activeIngredient": "Foliar fungicide (triazole group), only if advised by an agriculture expert",
+        "label": {
+          "en": "Foliar fungicide (triazole group), only if advised by an agriculture expert",
+          "ur": "پتوں پر چھڑکنے والی پھپھوندی کش دوا (ٹرائی ازول گروپ)، صرف زرعی ماہر کے مشورے پر"
+        },
         "note": {
           "en": "Early action matters. Ask your extension officer for the product and timing.",
           "ur": "جلد کارروائی اہم ہے۔ مصنوعات اور وقت کے لیے اپنے توسیعی افسر سے پوچھیں۔"
@@ -61,7 +65,7 @@
   },
   "reviewStatus": "draft",
   "sources": [],
-  "version": 1,
+  "version": 2,
   "safety": {
     "en": [
       "Read and follow the product label.",

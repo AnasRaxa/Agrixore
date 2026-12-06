@@ -22,6 +22,11 @@ for (const file of readdirSync(dir).filter((f) => f.endsWith('.json'))) {
   for (const k of ['symptoms', 'prevention', 'safety']) if (!hasList(c[k])) errors.push(`${where}: ${k} needs en and ur lists`);
   for (const k of ['cultural', 'organic']) if (!hasList(c.treatment?.[k])) errors.push(`${where}: treatment.${k} needs en and ur lists`);
   if (!Array.isArray(c.treatment?.chemical)) errors.push(`${where}: treatment.chemical must be an array`);
+  for (const ch of c.treatment?.chemical ?? []) {
+    if (typeof ch.activeIngredient !== 'string' || !ch.activeIngredient) errors.push(`${where}: each chemical needs activeIngredient`);
+    if (!hasL10n(ch.label)) errors.push(`${where}: each chemical needs a label with en and ur`);
+    if (!hasL10n(ch.note)) errors.push(`${where}: each chemical needs a note with en and ur`);
+  }
   if (!['draft', 'reviewed'].includes(c.reviewStatus)) errors.push(`${where}: reviewStatus must be draft or reviewed`);
   if (c.reviewStatus !== 'reviewed') {
     for (const ch of c.treatment?.chemical ?? []) if (ch.dosage) errors.push(`${where}: dosage is not allowed on draft content`);

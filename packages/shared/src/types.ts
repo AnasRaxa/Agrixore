@@ -13,8 +13,10 @@ export type Lang2 = { en: string; ur: string };
 export type LangList = { en: string[]; ur: string[] };
 
 export interface ChemicalOption {
-  /** Generic active ingredient or group. Never a brand name. */
+  /** Generic active ingredient or group, in English. Never a brand name. */
   activeIngredient: string;
+  /** What the farmer reads, in both languages (the generic name or group, never a brand). */
+  label: Lang2;
   note: Lang2;
   /** Only allowed when reviewStatus is "reviewed". */
   dosage?: Lang2;

@@ -1,7 +1,7 @@
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useTranslation } from 'react-i18next';
-import { BadgeCheck, FlaskConical, Share2, ScanLine, Trash2, TriangleAlert, Info, CircleHelp } from 'lucide-react';
+import { BadgeCheck, FlaskConical, Share2, ScanLine, ShieldAlert, Trash2, TriangleAlert, Info, CircleHelp } from 'lucide-react';
 import type { DiseaseContent, ScanState } from '@agrixore/shared';
 import { Button, buttonClass } from '../../components/Button';
 import { BlobImage } from '../../components/BlobImage';
@@ -12,6 +12,7 @@ import { scanRepo } from '../../db/scans';
 import { useSettings } from '../../db/settings';
 import { shareText } from '../../lib/share';
 import { getContent } from '../../ml/content';
+import { ltr } from '../../lib/bidi';
 import { cn } from '../../lib/cn';
 import { scanHeadline } from './describe';
 
@@ -149,22 +150,24 @@ export function ResultPage() {
                     <h3 className="mb-1 font-semibold text-canopy">{t('result.chemical')}</h3>
                     <ul className="space-y-3">
                       {content.treatment.chemical.map((c) => (
-                        <li key={c.activeIngredient} className="rounded-xl bg-tint p-3">
-                          <p className="font-medium">{c.activeIngredient}</p>
+                        <li key={c.activeIngredient} className="space-y-2 rounded-xl bg-tint p-3">
+                          <p className="font-medium">{c.label[lang]}</p>
                           <p className="text-[0.95rem] text-muted">{c.note[lang]}</p>
-                          {reviewed && c.dosage ? <p className="mt-1 font-medium">{c.dosage[lang]}</p> : null}
+                          {reviewed && c.dosage ? <p className="font-medium">{c.dosage[lang]}</p> : null}
+                          {/* Safety block next to every chemical option (PRODUCT.md F-DD-06 item 6). */}
+                          <div className="rounded-lg border border-grain/30 bg-grain-tint p-3 text-grain">
+                            <p className="flex items-center gap-1.5 font-semibold">
+                              <ShieldAlert aria-hidden="true" className="size-4 shrink-0" />
+                              {t('result.safety')}
+                            </p>
+                            <ul className="mt-1 list-disc space-y-1 ps-5 text-[0.95rem]">{content.safety[lang].map((s) => <li key={s}>{s}</li>)}</ul>
+                          </div>
                         </li>
                       ))}
                     </ul>
                     {!reviewed && <p className="mt-2 text-sm text-muted">{t('result.dosageHidden')}</p>}
                   </div>
                 )}
-              </Section>
-            )}
-
-            {scan.state !== 'healthy' && content.treatment.chemical.length > 0 && (
-              <Section title={t('result.safety')}>
-                <ul className="list-disc space-y-2 ps-5">{content.safety[lang].map((s) => <li key={s}>{s}</li>)}</ul>
               </Section>
             )}
 
@@ -182,7 +185,7 @@ export function ResultPage() {
       <div className="lg:hidden">{actions}</div>
       <p className="flex items-center justify-center gap-1.5 pb-2 text-xs text-muted">
         <TriangleAlert aria-hidden="true" className="size-3.5" />
-        {t('result.model', { version: scan.modelVersion })}
+        {t('result.model', { version: ltr(scan.modelVersion) })}
       </p>
       </div>
     </article>

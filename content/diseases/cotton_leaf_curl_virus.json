@@ -56,6 +56,10 @@
     "chemical": [
       {
         "activeIngredient": "Whitefly control with an insecticide advised by an agriculture expert",
+        "label": {
+          "en": "Whitefly control with an insecticide advised by an agriculture expert",
+          "ur": "سفید مکھی کے کنٹرول کے لیے کیڑے مار دوا، جو زرعی ماہر تجویز کرے"
+        },
         "note": {
           "en": "This controls the insect that spreads the virus, not the virus itself. Ask your extension officer for the product and timing.",
           "ur": "یہ اس کیڑے کو قابو کرتا ہے جو وائرس پھیلاتا ہے، وائرس کو نہیں۔ مصنوعات اور وقت کے لیے اپنے توسیعی افسر سے پوچھیں۔"
@@ -65,7 +69,7 @@
   },
   "reviewStatus": "draft",
   "sources": [],
-  "version": 1,
+  "version": 2,
   "safety": {
     "en": [
       "Read and follow the product label.",
