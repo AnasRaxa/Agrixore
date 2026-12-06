@@ -1,5 +1,5 @@
 import Dexie, { type EntityTable } from 'dexie';
-import type { CommodityDto, CropChoice, MarketDto, Prediction, ScanState } from '@agrixore/shared';
+import type { CommodityDto, CropChoice, MarketDto, NoticeDto, Prediction, ScanState } from '@agrixore/shared';
 import type { Forecast } from '../features/weather/types';
 import type { PriceRow } from '../features/mandi/types';
 import type { CropCheck } from '../ml/cropCheck';
@@ -41,6 +41,15 @@ export interface PriceCacheRecord {
   markets?: MarketDto[];
 }
 
+/** Kisan Board notices as last downloaded. Ranked on the phone, so the farmer's location never leaves it. */
+export interface NoticeCacheRecord {
+  key: string;
+  notices: NoticeDto[];
+  fetchedAt: number;
+  /** publishedAt of the newest notice the farmer has seen on the Board ("New" badges are newer than this). */
+  seenAt?: string;
+}
+
 export interface PriceTarget {
   id: string;
   commodityId: string;
@@ -56,6 +65,7 @@ class AgrixoreDB extends Dexie {
   weatherCache!: EntityTable<WeatherCacheRecord, 'locationKey'>;
   priceCache!: EntityTable<PriceCacheRecord, 'queryKey'>;
   priceTargets!: EntityTable<PriceTarget, 'id'>;
+  noticeCache!: EntityTable<NoticeCacheRecord, 'key'>;
 
   constructor() {
     super('agrixore');
@@ -67,6 +77,8 @@ class AgrixoreDB extends Dexie {
       priceCache: 'queryKey',
       priceTargets: 'id, commodityId',
     });
+    // v2: Kisan Board notices. A new table only, so existing data needs no migration.
+    this.version(2).stores({ noticeCache: 'key' });
   }
 }
 

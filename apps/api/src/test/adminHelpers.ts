@@ -7,6 +7,7 @@ import { hashPassword } from '../lib/password';
 import { CatalogService } from '../modules/admin/catalogService';
 import { InMemoryAdminUserRepo } from '../modules/admin/userRepo.memory';
 import { InMemoryMandiRepo } from '../modules/mandi/inMemoryRepo';
+import { InMemoryNoticeRepo } from '../modules/notices/inMemoryRepo';
 import { emptyData, type MandiData } from '../modules/mandi/seed';
 
 /** 12:00 in Pakistan on 2026-10-11. */
@@ -24,7 +25,7 @@ export async function buildAdminApp(opts: { data?: MandiData; env?: Record<strin
   const users = new InMemoryAdminUserRepo();
   // A low cost keeps tests fast. The stored hash records its own cost, so verification still works.
   await users.create({ email: ADMIN_EMAIL, passwordHash: await hashPassword(ADMIN_PASSWORD, { N: 1024, r: 8, p: 1 }) });
-  const app = createApp({ config, logger: pino({ level: 'silent' }), mandiRepo: repo, admin: opts.withAdmin === false ? undefined : { users, prices: repo, now: () => NOW } });
+  const app = createApp({ config, logger: pino({ level: 'silent' }), mandiRepo: repo, noticeRepo: new InMemoryNoticeRepo(), admin: opts.withAdmin === false ? undefined : { users, prices: repo, now: () => NOW } });
   return { app, repo };
 }
 

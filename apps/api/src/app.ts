@@ -19,6 +19,10 @@ import { adminRouter } from './modules/admin/routes';
 import type { AdminUserRepo } from './modules/admin/userRepo';
 import { healthRouter } from './modules/health/routes';
 import { mandiRouter } from './modules/mandi/routes';
+import { InMemoryNoticeRepo } from './modules/notices/inMemoryRepo';
+import type { NoticeRepo } from './modules/notices/repo';
+import { noticesRouter } from './modules/notices/routes';
+import { NoticeService } from './modules/notices/service';
 import type { MandiRepo } from './modules/mandi/repo';
 import { MandiService } from './modules/mandi/service';
 
@@ -26,12 +30,14 @@ export interface AppDeps {
   config: Config;
   logger: Logger;
   mandiRepo: MandiRepo;
+  /** Kisan Board notices. Defaults to an empty in-memory store. */
+  noticeRepo?: NoticeRepo;
   /** Admin dashboard support. It is enabled only when this is given and config.jwtSecret is set. */
   admin?: { users: AdminUserRepo; prices: MandiAdminRepo & MandiCatalogRepo; /** Clock for tests. */ now?: () => Date };
 }
 
 /** Builds the Express app. No side effects (no listening, no database connection), so tests can call it freely. */
-export function createApp({ config, logger, mandiRepo, admin }: AppDeps): express.Express {
+export function createApp({ config, logger, mandiRepo, noticeRepo = new InMemoryNoticeRepo(), admin }: AppDeps): express.Express {
   const app = express();
   app.disable('x-powered-by');
   // Behind one reverse proxy in production (needed for correct client IPs in rate limiting).
@@ -63,6 +69,8 @@ export function createApp({ config, logger, mandiRepo, admin }: AppDeps): expres
 
   app.use('/api/v1/health', healthRouter({ repo: mandiRepo }));
   app.use('/api/v1/mandi', mandiRouter(new MandiService(mandiRepo)));
+  const notices = new NoticeService(noticeRepo, admin?.now);
+  app.use('/api/v1/notices', noticesRouter(notices));
 
   if (admin && config.jwtSecret) {
     app.use(cookieParser());
@@ -78,7 +86,7 @@ export function createApp({ config, logger, mandiRepo, admin }: AppDeps): expres
     });
     app.use(
       '/api/v1/admin',
-      adminRouter({ config, auth, prices: new AdminPriceService(admin.prices, admin.prices, admin.now), catalog: new CatalogService(admin.prices), loginLimiter }),
+      adminRouter({ config, auth, prices: new AdminPriceService(admin.prices, admin.prices, admin.now), catalog: new CatalogService(admin.prices), notices, loginLimiter }),
     );
 
     // The built dashboard is served from the same site as the API, so its sign-in cookie is first-party.

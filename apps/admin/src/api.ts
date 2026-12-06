@@ -1,4 +1,4 @@
-import type { AdminCommodityDto, AdminMarketDto, AdminPriceDto, AdminProfile, CommodityInput, MarketInput, PriceInput, PriceSummary } from '@agrixore/shared';
+import type { AdminCommodityDto, AdminMarketDto, AdminNoticeDto, AdminPriceDto, AdminProfile, CommodityInput, MarketInput, NoticeInput, PriceInput, PriceSummary } from '@agrixore/shared';
 
 export class ApiError extends Error {
   constructor(
@@ -55,4 +55,8 @@ export const api = {
   createMarket: (m: MarketInput) => call<AdminMarketDto>('POST', '/admin/markets', m).then((r) => r.data),
   updateMarket: (id: string, m: MarketInput) => call<AdminMarketDto>('PUT', `/admin/markets/${encodeURIComponent(id)}`, m).then((r) => r.data),
   deleteMarket: (id: string) => call<{ ok: true }>('DELETE', `/admin/markets/${encodeURIComponent(id)}`).then(() => undefined),
+  notices: () => call<AdminNoticeDto[]>('GET', '/admin/notices').then((r) => r.data),
+  createNotice: (n: NoticeInput) => call<AdminNoticeDto>('POST', '/admin/notices', n).then((r) => r.data),
+  updateNotice: (id: string, n: NoticeInput) => call<AdminNoticeDto>('PUT', `/admin/notices/${encodeURIComponent(id)}`, n).then((r) => r.data),
+  deleteNotice: (id: string) => call<{ ok: true }>('DELETE', `/admin/notices/${encodeURIComponent(id)}`).then(() => undefined),
 };

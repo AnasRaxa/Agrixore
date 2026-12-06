@@ -14,6 +14,7 @@ const ResultPage = lazy(() => import('../features/scan/ResultPage').then((m) => 
 const HistoryPage = lazy(() => import('../features/scan/HistoryPage').then((m) => ({ default: m.HistoryPage })));
 const WeatherPage = lazy(() => import('../features/weather/WeatherPage').then((m) => ({ default: m.WeatherPage })));
 const MandiPage = lazy(() => import('../features/mandi/MandiPage').then((m) => ({ default: m.MandiPage })));
+const BoardPage = lazy(() => import('../features/board/BoardPage').then((m) => ({ default: m.BoardPage })));
 const SettingsPage = lazy(() => import('../features/settings/SettingsPage').then((m) => ({ default: m.SettingsPage })));
 
 const queryClient = new QueryClient();
@@ -44,6 +45,7 @@ export function App() {
                 <Route path="history" element={<HistoryPage />} />
                 <Route path="weather" element={<WeatherPage />} />
                 <Route path="mandi" element={<MandiPage />} />
+                <Route path="board" element={<BoardPage />} />
                 <Route path="settings" element={<SettingsPage />} />
                 <Route path="*" element={<Navigate to="/" replace />} />
               </Route>
