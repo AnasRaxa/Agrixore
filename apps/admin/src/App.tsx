@@ -5,8 +5,10 @@ import { Layout } from './components/Layout';
 import { Button, Notice, Spinner } from './components/ui';
 import { CropsPage } from './pages/Crops';
 import { DashboardPage } from './pages/Dashboard';
+import { FarmersPage } from './pages/Farmers';
 import { LoginPage } from './pages/Login';
 import { MandisPage } from './pages/Mandis';
+import { MarketplacePage } from './pages/Marketplace';
 import { NoticesPage } from './pages/Notices';
 import { PricesPage } from './pages/Prices';
 import { ME_KEY, useSession } from './session';
@@ -44,6 +46,8 @@ function Gate() {
         <Route path="/mandis" element={<MandisPage />} />
         <Route path="/crops" element={<CropsPage />} />
         <Route path="/notices" element={<NoticesPage />} />
+        <Route path="/marketplace" element={<MarketplacePage />} />
+        <Route path="/farmers" element={<FarmersPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </Layout>

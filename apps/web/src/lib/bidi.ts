@@ -5,3 +5,11 @@
 export function ltr(text: string): string {
   return `⁦${text}⁩`;
 }
+
+/**
+ * Wraps text typed by people (ad titles, names, places), which may be Urdu or English, so it takes its direction from
+ * its own first letter and does not reorder the sentence around it.
+ */
+export function isolate(text: string): string {
+  return `⁨${text}⁩`;
+}

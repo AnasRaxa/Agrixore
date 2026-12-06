@@ -15,6 +15,11 @@ const HistoryPage = lazy(() => import('../features/scan/HistoryPage').then((m) =
 const WeatherPage = lazy(() => import('../features/weather/WeatherPage').then((m) => ({ default: m.WeatherPage })));
 const MandiPage = lazy(() => import('../features/mandi/MandiPage').then((m) => ({ default: m.MandiPage })));
 const BoardPage = lazy(() => import('../features/board/BoardPage').then((m) => ({ default: m.BoardPage })));
+const MarketPage = lazy(() => import('../features/market/MarketPage').then((m) => ({ default: m.MarketPage })));
+const AdPage = lazy(() => import('../features/market/AdPage').then((m) => ({ default: m.AdPage })));
+const AdFormPage = lazy(() => import('../features/market/AdFormPage').then((m) => ({ default: m.AdFormPage })));
+const MyAdsPage = lazy(() => import('../features/market/MyAdsPage').then((m) => ({ default: m.MyAdsPage })));
+const AccountPage = lazy(() => import('../features/market/AccountPage').then((m) => ({ default: m.AccountPage })));
 const SettingsPage = lazy(() => import('../features/settings/SettingsPage').then((m) => ({ default: m.SettingsPage })));
 
 const queryClient = new QueryClient();
@@ -46,6 +51,12 @@ export function App() {
                 <Route path="weather" element={<WeatherPage />} />
                 <Route path="mandi" element={<MandiPage />} />
                 <Route path="board" element={<BoardPage />} />
+                <Route path="market" element={<MarketPage />} />
+                <Route path="market/ad/:id" element={<AdPage />} />
+                <Route path="market/new" element={<AdFormPage />} />
+                <Route path="market/edit/:id" element={<AdFormPage />} />
+                <Route path="market/mine" element={<MyAdsPage />} />
+                <Route path="market/account" element={<AccountPage />} />
                 <Route path="settings" element={<SettingsPage />} />
                 <Route path="*" element={<Navigate to="/" replace />} />
               </Route>

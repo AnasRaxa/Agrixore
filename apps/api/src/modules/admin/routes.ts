@@ -8,12 +8,14 @@ import type { AuthService } from './authService';
 import type { CatalogService } from './catalogService';
 import { noticeIdParams, noticeInputSchema, noticeListQuery } from '../notices/schema';
 import type { NoticeService } from '../notices/service';
+import { adIdParams, adminAdsQuery, blockSchema, farmerIdParams, rejectSchema } from '../market/schema';
+import type { MarketService } from '../market/service';
 import { adminPricesQuery, catalogIdParams, commodityInputSchema, idParams, loginSchema, marketInputSchema, priceBatchSchema } from './schema';
 
-interface Deps { config: Config; auth: AuthService; prices: AdminPriceService; catalog: CatalogService; notices: NoticeService; loginLimiter: RequestHandler }
+interface Deps { config: Config; auth: AuthService; prices: AdminPriceService; catalog: CatalogService; notices: NoticeService; market: MarketService; loginLimiter: RequestHandler }
 
 /** /api/v1/admin: sign-in, crops, mandis and prices for the dashboard. Input is parsed with zod; failures reach the shared error handler. */
-export function adminRouter({ config, auth, prices, catalog, notices, loginLimiter }: Deps): Router {
+export function adminRouter({ config, auth, prices, catalog, notices, market, loginLimiter }: Deps): Router {
   const router = Router();
   router.use(noStore, sameSiteGuard);
 
@@ -129,6 +131,45 @@ export function adminRouter({ config, auth, prices, catalog, notices, loginLimit
     const { id } = noticeIdParams.parse(req.params);
     await notices.remove(id);
     ok(res, { ok: true });
+  });
+
+  // ---- marketplace: checking ads and farmer accounts
+
+  router.get('/market/ads', guard, async (req, res) => {
+    const items = await market.adminAds(adminAdsQuery.parse(req.query).view);
+    ok(res, items, { total: items.length });
+  });
+
+  router.post('/market/ads/:id/approve', guard, async (req, res) => {
+    await market.approve(adIdParams.parse(req.params).id);
+    ok(res, { ok: true });
+  });
+
+  router.post('/market/ads/:id/reject', guard, async (req, res) => {
+    const { id } = adIdParams.parse(req.params);
+    await market.reject(id, rejectSchema.parse(req.body).reason);
+    ok(res, { ok: true });
+  });
+
+  router.delete('/market/ads/:id', guard, async (req, res) => {
+    await market.adminDelete(adIdParams.parse(req.params).id);
+    ok(res, { ok: true });
+  });
+
+  router.get('/market/farmers', guard, async (_req, res) => {
+    const items = await market.listFarmers();
+    ok(res, items, { total: items.length });
+  });
+
+  router.post('/market/farmers/:id/block', guard, async (req, res) => {
+    const { id } = farmerIdParams.parse(req.params);
+    await market.setBlocked(id, blockSchema.parse(req.body).blocked);
+    ok(res, { ok: true });
+  });
+
+  // Gives a farmer who forgot their password a new one. The admin first calls the account's number to check it is them.
+  router.post('/market/farmers/:id/reset-password', guard, async (req, res) => {
+    ok(res, await market.resetPassword(farmerIdParams.parse(req.params).id));
   });
 
   return router;

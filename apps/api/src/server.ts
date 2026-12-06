@@ -12,6 +12,9 @@ import { MongoAdminUserRepo } from './modules/admin/userRepo.mongo';
 import { InMemoryMandiRepo } from './modules/mandi/inMemoryRepo';
 import { MongoMandiRepo } from './modules/mandi/mongoRepo';
 import type { MandiRepo } from './modules/mandi/repo';
+import { InMemoryMarketRepo } from './modules/market/inMemoryRepo';
+import { MongoMarketRepo } from './modules/market/mongoRepo';
+import type { MarketRepo } from './modules/market/repo';
 import { InMemoryNoticeRepo } from './modules/notices/inMemoryRepo';
 import { MongoNoticeRepo } from './modules/notices/mongoRepo';
 import type { NoticeRepo } from './modules/notices/repo';
@@ -23,16 +26,19 @@ const logger = pino({ level: config.logLevel, redact: ['req.headers.authorizatio
 let mandiRepo: MandiRepo & MandiAdminRepo & MandiCatalogRepo;
 let adminUsers: AdminUserRepo;
 let noticeRepo: NoticeRepo;
+let marketRepo: MarketRepo;
 if (config.mongoUri) {
   await connectMongo(config.mongoUri);
   mandiRepo = new MongoMandiRepo();
   noticeRepo = new MongoNoticeRepo();
+  marketRepo = new MongoMarketRepo();
   adminUsers = new MongoAdminUserRepo();
   await ensureIndexes();
   logger.info('Connected to MongoDB');
 } else {
   mandiRepo = new InMemoryMandiRepo(config.seedSampleMandi ? sampleData : emptyData);
   noticeRepo = new InMemoryNoticeRepo();
+  marketRepo = new InMemoryMarketRepo();
   const memoryUsers = new InMemoryAdminUserRepo();
   if (config.devAdmin) await memoryUsers.create({ email: config.devAdmin.email, passwordHash: await hashPassword(config.devAdmin.password) });
   adminUsers = memoryUsers;
@@ -46,9 +52,9 @@ await new CatalogService(mandiRepo).ensureDefaults();
 const adminStaticDir = config.adminStaticDir ?? fileURLToPath(new URL('../../admin/dist', import.meta.url));
 const admin = config.jwtSecret ? { users: adminUsers, prices: mandiRepo } : undefined;
 if (admin) logger.info('Admin dashboard enabled at /admin/');
-else logger.warn('Admin dashboard is off: set JWT_SECRET (32+ characters) to turn it on');
+else logger.warn('Admin dashboard and marketplace are off: set JWT_SECRET (32+ characters) to turn them on');
 
-const server = createApp({ config: { ...config, adminStaticDir }, logger, mandiRepo, noticeRepo, admin }).listen(config.port, () => {
+const server = createApp({ config: { ...config, adminStaticDir }, logger, mandiRepo, noticeRepo, marketRepo, admin }).listen(config.port, () => {
   logger.info({ port: config.port, env: config.env }, 'Agrixore API listening');
 });
 // Fail loudly (for example when the port is already taken by another copy of the API) instead of exiting silently.

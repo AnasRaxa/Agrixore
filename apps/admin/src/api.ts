@@ -1,4 +1,4 @@
-import type { AdminCommodityDto, AdminMarketDto, AdminNoticeDto, AdminPriceDto, AdminProfile, CommodityInput, MarketInput, NoticeInput, PriceInput, PriceSummary } from '@agrixore/shared';
+import type { AdminAdDto, AdminFarmerDto, AdminCommodityDto, AdminMarketDto, AdminNoticeDto, AdminPriceDto, AdminProfile, CommodityInput, MarketInput, NoticeInput, PriceInput, PriceSummary } from '@agrixore/shared';
 
 export class ApiError extends Error {
   constructor(
@@ -59,4 +59,16 @@ export const api = {
   createNotice: (n: NoticeInput) => call<AdminNoticeDto>('POST', '/admin/notices', n).then((r) => r.data),
   updateNotice: (id: string, n: NoticeInput) => call<AdminNoticeDto>('PUT', `/admin/notices/${encodeURIComponent(id)}`, n).then((r) => r.data),
   deleteNotice: (id: string) => call<{ ok: true }>('DELETE', `/admin/notices/${encodeURIComponent(id)}`).then(() => undefined),
+  marketAds: (view: AdView) => call<AdminAdDto[]>('GET', `/admin/market/ads?view=${view}`).then((r) => r.data),
+  approveAd: (id: string) => call<{ ok: true }>('POST', `/admin/market/ads/${encodeURIComponent(id)}/approve`).then(() => undefined),
+  rejectAd: (id: string, reason: string) => call<{ ok: true }>('POST', `/admin/market/ads/${encodeURIComponent(id)}/reject`, { reason }).then(() => undefined),
+  deleteAd: (id: string) => call<{ ok: true }>('DELETE', `/admin/market/ads/${encodeURIComponent(id)}`).then(() => undefined),
+  farmers: () => call<AdminFarmerDto[]>('GET', '/admin/market/farmers').then((r) => r.data),
+  blockFarmer: (id: string, blocked: boolean) => call<{ ok: true }>('POST', `/admin/market/farmers/${encodeURIComponent(id)}/block`, { blocked }).then(() => undefined),
+  resetFarmerPassword: (id: string) => call<{ password: string }>('POST', `/admin/market/farmers/${encodeURIComponent(id)}/reset-password`).then((r) => r.data),
 };
+
+export const AD_VIEWS = ['pending', 'reported', 'live', 'rejected', 'closed', 'all'] as const;
+export type AdView = (typeof AD_VIEWS)[number];
+/** Ad photos are served by the same server as the dashboard. */
+export const photoUrl = (id: string) => `/api/v1/market/photos/${encodeURIComponent(id)}`;
