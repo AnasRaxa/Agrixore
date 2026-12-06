@@ -1,5 +1,5 @@
 {
-  "version": "0.4.0-experimental",
+  "version": "0.4.1-experimental",
   "experimental": true,
   "architecture": "mobilenetv3-small",
   "modelFile": "model.onnx",
@@ -19,7 +19,7 @@
     ],
     "resizeShorterSide": 256
   },
-  "temperature": 1.0,
+  "temperature": 2.033,
   "classes": [
     {
       "index": 0,
@@ -55,7 +55,8 @@
       "index": 5,
       "id": "cotton_leaf_curl_virus",
       "crop": "cotton",
-      "kind": "virus"
+      "kind": "virus",
+      "fieldCheck": "weak"
     },
     {
       "index": 6,
@@ -67,7 +68,8 @@
       "index": 7,
       "id": "cotton_healthy",
       "crop": "cotton",
-      "kind": "healthy"
+      "kind": "healthy",
+      "fieldCheck": "weak"
     },
     {
       "index": 8,
@@ -100,10 +102,36 @@
       "kind": "disease"
     }
   ],
-  "sha256": "9ceadd6a318d5a782a1b2179dfce136bbf77897fc86061f3a14d0f0efe221ba5",
+  "sha256": "c9e360228434ae9860205590bdaa4bdbd6243c80352c8866507201712c1f1c26",
   "metrics": {
     "testAccuracy": 0.9453,
     "testMacroF1": 0.9181,
     "note": "Public-dataset test split, not field photos. See ml/reports/model-v4/README.md"
+  },
+  "calibration": {
+    "method": "temperature scaling, crop-restricted softmax",
+    "fitPhotos": 66,
+    "excludedFromFit": [
+      "cotton_leaf_curl_virus"
+    ],
+    "report": "ml/reports/field-test/README.md"
+  },
+  "outputs": {
+    "logits": "logits"
+  },
+  "cropHead": {
+    "output": "crop_logits",
+    "labels": [
+      "maize",
+      "wheat",
+      "cotton",
+      "other"
+    ],
+    "temperature": 0.5698,
+    "thresholds": {
+      "otherMin": 0.9,
+      "switchMin": 0.8,
+      "detectMin": 0.8
+    }
   }
 }
