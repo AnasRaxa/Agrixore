@@ -10,7 +10,7 @@ export function UpdateBanner() {
   return (
     <div role="status" className="flex items-center justify-between gap-3 bg-canopy px-4 py-2 text-sm text-white">
       <span>{t('update.ready')}</span>
-      <Button variant="light" className="min-h-9 px-3 text-sm" onClick={() => void updateServiceWorker(true)}>{t('update.action')}</Button>
+      <Button variant="light" className="min-h-12 px-4 text-sm" onClick={() => void updateServiceWorker(true)}>{t('update.action')}</Button>
     </div>
   );
 }
