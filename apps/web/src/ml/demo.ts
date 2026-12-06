@@ -6,7 +6,7 @@ import type { InferenceResult } from './types';
  * DEMO ONLY. Used while no trained model is installed so every result screen can be previewed.
  * It does not look at the image. The UI always labels these results as a demo.
  */
-export function demoClassify(crop: CropChoice, seed: number): InferenceResult {
+export function demoClassify(crop: CropChoice, seed: number): Omit<InferenceResult, 'cropCheck'> {
   const pool = allContent.filter((c) => crop === 'unknown' || c.crop === crop);
   const disease = pool.find((c) => c.kind !== 'healthy') ?? pool[0];
   const healthy = pool.find((c) => c.kind === 'healthy' && c.crop === disease?.crop) ?? pool[0];

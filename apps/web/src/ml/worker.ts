@@ -1,7 +1,6 @@
 /// ONNX Runtime Web inference in a Web Worker (ARCHITECTURE.md section 7.1).
 /// Single-threaded WASM on purpose: multi-threading needs cross-origin isolation headers.
 import * as ort from 'onnxruntime-web/wasm';
-import type { CropChoice, Prediction } from '@agrixore/shared';
 import { cropToTensor, resizeBilinear, shorterSideSize } from './preprocess';
 import type { ModelManifest, WorkerRequest, WorkerResponse } from './types';
 
@@ -52,19 +51,6 @@ function toTensor(bitmap: ImageBitmap, m: ModelManifest): ort.Tensor {
   return new ort.Tensor('float32', chw, [1, 3, height, width]);
 }
 
-/** Temperature-scaled softmax over the classes allowed for the chosen crop (+ the not-a-leaf class). */
-function postprocess(logits: Float32Array, m: ModelManifest, crop: CropChoice): Prediction[] {
-  const allowed = m.classes.filter((c) => crop === 'unknown' || c.crop === crop || c.kind === 'negative');
-  const scaled = allowed.map((c) => logits[c.index] / m.temperature);
-  const max = Math.max(...scaled);
-  const exps = scaled.map((z) => Math.exp(z - max));
-  const sum = exps.reduce((a, b) => a + b, 0);
-  return allowed
-    .map((c, i) => ({ classId: c.id, kind: c.kind, probability: exps[i] / sum }))
-    .sort((a, b) => b.probability - a.probability)
-    .slice(0, 3);
-}
-
 self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
   const req = event.data;
   try {
@@ -78,8 +64,16 @@ self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
     const input = toTensor(req.bitmap, manifest);
     req.bitmap.close();
     const outputs = await session.run({ [session.inputNames[0]]: input });
-    const logits = outputs[session.outputNames[0]].data as Float32Array;
-    post({ id: req.id, ok: true, predictions: postprocess(logits, manifest, req.crop), latencyMs: Math.round(performance.now() - started) });
+    const logits = outputs[manifest.outputs?.logits ?? session.outputNames[0]].data as Float32Array;
+    const head = manifest.cropHead ? outputs[manifest.cropHead.output] : undefined;
+    // Raw numbers go back to the page; turning them into results (crop check, softmax) happens in ml/postprocess.ts.
+    post({
+      id: req.id,
+      ok: true,
+      logits: Array.from(logits),
+      cropLogits: head ? Array.from(head.data as Float32Array) : undefined,
+      latencyMs: Math.round(performance.now() - started),
+    });
   } catch (error) {
     post({ id: req.id, ok: false, error: error instanceof Error ? error.message : String(error) });
   }

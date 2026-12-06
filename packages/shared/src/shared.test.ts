@@ -10,6 +10,12 @@ describe('toScanState', () => {
   it('is confident at or above the confident threshold', () => expect(toScanState(p('disease', 0.8))).toBe('confident'));
   it('detects healthy leaves', () => expect(toScanState(p('healthy', 0.9))).toBe('healthy'));
   it('rejects non-leaf photos', () => expect(toScanState(p('negative', 0.9))).toBe('not_a_leaf'));
+  it('says only "possibly healthy" below the confident threshold', () => expect(toScanState(p('healthy', 0.6))).toBe('possible'));
+  it('caps the trust level for "Not sure" and overridden crops', () => {
+    expect(toScanState(p('disease', 0.95), { capped: true })).toBe('possible');
+    expect(toScanState(p('healthy', 0.95), { capped: true })).toBe('possible');
+    expect(toScanState(p('disease', 0.3), { capped: true })).toBe('unsure');
+  });
 });
 
 describe('convertArea', () => {

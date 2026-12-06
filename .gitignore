@@ -16,3 +16,6 @@ ml/runs/
 *.ckpt
 # generated copies of third-party runtime files
 apps/web/public/ort/
+
+# Python
+__pycache__/
