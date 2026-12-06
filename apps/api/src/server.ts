@@ -41,6 +41,12 @@ else logger.warn('Admin dashboard is off: set JWT_SECRET (32+ characters) to tur
 const server = createApp({ config: { ...config, adminStaticDir }, logger, mandiRepo, admin }).listen(config.port, () => {
   logger.info({ port: config.port, env: config.env }, 'Agrixore API listening');
 });
+// Fail loudly (for example when the port is already taken by another copy of the API) instead of exiting silently.
+server.on('error', (err: NodeJS.ErrnoException) => {
+  if (err.code === 'EADDRINUSE') logger.fatal({ port: config.port }, `Port ${config.port} is already in use. Stop the other process or set PORT.`);
+  else logger.fatal({ err }, 'API server failed to start');
+  process.exit(1);
+});
 
 function shutdown(signal: string) {
   logger.info({ signal }, 'Shutting down');
