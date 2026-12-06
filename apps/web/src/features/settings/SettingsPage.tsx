@@ -8,9 +8,11 @@ import { PlacePicker } from '../../components/PlacePicker';
 import { db } from '../../db/db';
 import { scanRepo } from '../../db/scans';
 import { useSettings, type Settings } from '../../db/settings';
+import { ltr } from '../../lib/bidi';
 import { formatBytes } from '../../lib/format';
 import { readStorageUsage, type StorageUsage } from '../../lib/storage';
 import { readManifest } from '../../ml/classifier';
+import { LICENSES, MODEL_DATASETS, contentInfo } from './about';
 
 const APP_VERSION = '0.1.0';
 
@@ -61,6 +63,7 @@ export function SettingsPage() {
   const { t } = useTranslation();
   const s = useSettings();
   const [model, setModel] = useState<{ version: string; experimental: boolean } | null | undefined>(undefined);
+  const content = contentInfo();
 
   useEffect(() => {
     let active = true;
@@ -133,10 +136,32 @@ export function SettingsPage() {
 
       <Group title={t('settings.about')}>
         <div className="space-y-1 text-[0.95rem]">
-          <p>{t('app.name')} · {t('settings.version', { version: APP_VERSION })}</p>
-          <p>{t('settings.model')}: {model === undefined ? t('common.loading') : model ? t(model.experimental ? 'settings.modelExperimental' : 'settings.modelInstalled', { version: model.version }) : t('settings.modelDemo')}</p>
-          <p className="text-muted">{t('settings.weatherCredit')}</p>
+          <p>{t('app.name')} · {t('settings.version', { version: ltr(APP_VERSION) })}</p>
+          <p>{t('settings.model')}: {model === undefined ? t('common.loading') : model ? t(model.experimental ? 'settings.modelExperimental' : 'settings.modelInstalled', { version: ltr(model.version) }) : t('settings.modelDemo')}</p>
+          <p>{t('settings.contentVersion', { version: content.version, reviewed: content.reviewed, total: content.total })}</p>
         </div>
+        <details className="rounded-2xl border border-line bg-surface">
+          <summary className="flex min-h-12 cursor-pointer items-center px-4 font-medium">{t('settings.sources')}</summary>
+          <div className="space-y-3 px-4 pb-4 text-[0.95rem]">
+            <p>{t('settings.weatherCredit')}</p>
+            <p>{t('settings.pricesCredit')}</p>
+            <div>
+              <p>{t('settings.modelDataCredit')}</p>
+              <ul className="mt-1 list-disc space-y-1 ps-5 text-muted">{MODEL_DATASETS.map((d) => <li key={d}><bdi>{d}</bdi></li>)}</ul>
+            </div>
+          </div>
+        </details>
+        <details className="rounded-2xl border border-line bg-surface">
+          <summary className="flex min-h-12 cursor-pointer items-center px-4 font-medium">{t('settings.licenses')}</summary>
+          <div className="space-y-2 px-4 pb-4 text-[0.95rem]">
+            <p className="text-muted">{t('settings.licensesIntro')}</p>
+            <ul className="space-y-1">
+              {LICENSES.map((l) => (
+                <li key={l.name} className="flex justify-between gap-3"><bdi>{l.name}</bdi><bdi className="shrink-0 text-muted">{l.license}</bdi></li>
+              ))}
+            </ul>
+          </div>
+        </details>
         <Notice>{t('settings.disclaimer')}</Notice>
       </Group>
       </div>
