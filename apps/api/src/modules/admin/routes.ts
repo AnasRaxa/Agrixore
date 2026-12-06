@@ -6,12 +6,14 @@ import { SESSION_COOKIE, SESSION_COOKIE_PATH, currentAdmin, noStore, requireAdmi
 import type { AdminPriceService } from './priceService';
 import type { AuthService } from './authService';
 import type { CatalogService } from './catalogService';
+import { noticeIdParams, noticeInputSchema, noticeListQuery } from '../notices/schema';
+import type { NoticeService } from '../notices/service';
 import { adminPricesQuery, catalogIdParams, commodityInputSchema, idParams, loginSchema, marketInputSchema, priceBatchSchema } from './schema';
 
-interface Deps { config: Config; auth: AuthService; prices: AdminPriceService; catalog: CatalogService; loginLimiter: RequestHandler }
+interface Deps { config: Config; auth: AuthService; prices: AdminPriceService; catalog: CatalogService; notices: NoticeService; loginLimiter: RequestHandler }
 
 /** /api/v1/admin: sign-in, crops, mandis and prices for the dashboard. Input is parsed with zod; failures reach the shared error handler. */
-export function adminRouter({ config, auth, prices, catalog, loginLimiter }: Deps): Router {
+export function adminRouter({ config, auth, prices, catalog, notices, loginLimiter }: Deps): Router {
   const router = Router();
   router.use(noStore, sameSiteGuard);
 
@@ -101,6 +103,31 @@ export function adminRouter({ config, auth, prices, catalog, loginLimiter }: Dep
   router.delete('/markets/:id', guard, async (req, res) => {
     const { id } = catalogIdParams.parse(req.params);
     await catalog.deleteMarket(id);
+    ok(res, { ok: true });
+  });
+
+  // ---- Kisan Board notices
+
+  router.get('/notices', guard, async (req, res) => {
+    const q = noticeListQuery.parse(req.query);
+    const items = await notices.listAll(q.status);
+    ok(res, items, { total: items.length });
+  });
+
+  router.post('/notices', guard, async (req, res) => {
+    const saved = await notices.create(noticeInputSchema.parse(req.body), currentAdmin(res).email);
+    res.status(201);
+    ok(res, saved);
+  });
+
+  router.put('/notices/:id', guard, async (req, res) => {
+    const { id } = noticeIdParams.parse(req.params);
+    ok(res, await notices.update(id, noticeInputSchema.parse(req.body), currentAdmin(res).email));
+  });
+
+  router.delete('/notices/:id', guard, async (req, res) => {
+    const { id } = noticeIdParams.parse(req.params);
+    await notices.remove(id);
     ok(res, { ok: true });
   });
 

@@ -10,6 +10,7 @@ import { WeatherIcon } from '../../components/WeatherIcon';
 import { db } from '../../db/db';
 import { useSettings } from '../../db/settings';
 import { formatNumber, formatTime } from '../../lib/format';
+import { HomeBoard } from '../board';
 import { scanHeadline } from '../scan';
 import { conditionFromCode, describeAlert, useForecast, weatherAlerts } from '../weather';
 import { InstallCard } from './InstallCard';
@@ -54,6 +55,8 @@ export function HomePage() {
           <Notice tone="warn" icon={<TriangleAlert aria-hidden="true" className="size-5" />}>{describeAlert(alert, lang, t)}</Notice>
         </Link>
       )}
+
+      <HomeBoard />
 
       <InstallCard scanCount={recent?.count ?? 0} />
 

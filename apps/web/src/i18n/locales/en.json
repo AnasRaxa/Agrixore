@@ -312,5 +312,42 @@
       "insecure": "Location works only when the app is opened from its secure https:// link. Choose a district below.",
       "unsupported": "This browser cannot share your location. Choose a district below."
     }
+  },
+  "board": {
+    "title": "Kisan Board",
+    "subtitle": "Latest news for farmers. Your area first.",
+    "subtitleNoArea": "Latest news for farmers. Choose your location in Settings to see your area first.",
+    "myArea": "My area",
+    "all": "All",
+    "empty": "No notices for your area right now.",
+    "emptyAll": "No notices right now.",
+    "loading": "Loading notices…",
+    "offline": "You are offline. Showing the notices saved on this phone.",
+    "error": "Could not get new notices. Showing the saved ones.",
+    "urgent": "Urgent",
+    "new": "New",
+    "newCount": "{{count}} new",
+    "source": "Source: {{name}}",
+    "sourceLink": "Open source",
+    "until": "Until {{date}}",
+    "share": "Share",
+    "allPakistan": "All Pakistan",
+    "seeAll": "See all",
+    "disclaimer": "This information comes from the source named on each notice. Check with your local agriculture office before acting.",
+    "open": {
+      "mandi": "Open mandi prices",
+      "scan": "Scan a leaf",
+      "weather": "Open weather"
+    },
+    "type": {
+      "weather": "Weather warning",
+      "pest": "Pest or disease alert",
+      "water": "Canal water",
+      "price": "Price news",
+      "scheme": "Government scheme",
+      "scam": "Fake product or scam warning",
+      "advice": "Season advice",
+      "event": "Event or training"
+    }
   }
 }

@@ -7,6 +7,7 @@ import { CropsPage } from './pages/Crops';
 import { DashboardPage } from './pages/Dashboard';
 import { LoginPage } from './pages/Login';
 import { MandisPage } from './pages/Mandis';
+import { NoticesPage } from './pages/Notices';
 import { PricesPage } from './pages/Prices';
 import { ME_KEY, useSession } from './session';
 
@@ -42,6 +43,7 @@ function Gate() {
         <Route path="/prices" element={<PricesPage />} />
         <Route path="/mandis" element={<MandisPage />} />
         <Route path="/crops" element={<CropsPage />} />
+        <Route path="/notices" element={<NoticesPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </Layout>

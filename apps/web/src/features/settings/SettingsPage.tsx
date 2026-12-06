@@ -83,7 +83,7 @@ export function SettingsPage() {
 
   async function clearAll() {
     if (!window.confirm(t('settings.confirmClearAll'))) return;
-    await Promise.all([db.scans.clear(), db.weatherCache.clear(), db.priceCache.clear(), db.priceTargets.clear()]);
+    await Promise.all([db.scans.clear(), db.weatherCache.clear(), db.priceCache.clear(), db.priceTargets.clear(), db.noticeCache.clear()]);
     refreshStorage();
   }
 

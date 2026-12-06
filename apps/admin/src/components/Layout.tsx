@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { LayoutDashboard, LogOut, MapPin, Sprout, Store, Wheat } from 'lucide-react';
+import { LayoutDashboard, LogOut, MapPin, Megaphone, Sprout, Store, Wheat } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { NavLink } from 'react-router-dom';
 import type { AdminProfile } from '@agrixore/shared';
@@ -33,6 +33,7 @@ export function Layout({ admin, children }: { admin: AdminProfile; children: Rea
             <NavLink to="/prices" className={link}><Store aria-hidden="true" className="size-4" />Mandi prices</NavLink>
             <NavLink to="/mandis" className={link}><MapPin aria-hidden="true" className="size-4" />Mandis</NavLink>
             <NavLink to="/crops" className={link}><Wheat aria-hidden="true" className="size-4" />Crops</NavLink>
+            <NavLink to="/notices" className={link}><Megaphone aria-hidden="true" className="size-4" />Kisan Board</NavLink>
           </nav>
           <div className="ms-auto flex items-center gap-2">
             <span className="hidden max-w-48 truncate text-sm text-muted sm:inline" title={admin.email}>{admin.email}</span>
