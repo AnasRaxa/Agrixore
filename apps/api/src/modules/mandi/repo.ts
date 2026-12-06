@@ -7,15 +7,21 @@ export interface PriceQuery {
   /** ISO dates, inclusive */
   from?: string;
   to?: string;
+  /** Only these crops (used to leave out hidden ones). */
+  commodityIds?: string[];
+  /** Only these mandis (used to leave out hidden ones). */
+  marketIds?: string[];
 }
 
 export interface MandiRepo {
+  /** Crops farmers can see (hidden ones are left out). */
   listCommodities(): Promise<CommodityDto[]>;
+  /** Mandis farmers can see (hidden ones are left out). */
   listMarkets(districtId?: string): Promise<MarketDto[]>;
   /** Newest market date first. */
   findPrices(query: PriceQuery, page: { skip: number; limit: number }): Promise<{ rows: MandiPriceDto[]; total: number }>;
   /** The most recent row for each commodity + market pair. */
-  latestPrices(query: Pick<PriceQuery, 'commodityId' | 'districtId' | 'marketId'>): Promise<MandiPriceDto[]>;
+  latestPrices(query: Pick<PriceQuery, 'commodityId' | 'districtId' | 'marketId' | 'commodityIds' | 'marketIds'>): Promise<MandiPriceDto[]>;
   /** True when the data store can answer requests (used by the readiness probe). */
   ping(): Promise<boolean>;
 }

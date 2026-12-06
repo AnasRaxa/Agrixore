@@ -3,8 +3,10 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { ApiError } from './api';
 import { Layout } from './components/Layout';
 import { Button, Notice, Spinner } from './components/ui';
+import { CropsPage } from './pages/Crops';
 import { DashboardPage } from './pages/Dashboard';
 import { LoginPage } from './pages/Login';
+import { MandisPage } from './pages/Mandis';
 import { PricesPage } from './pages/Prices';
 import { ME_KEY, useSession } from './session';
 
@@ -38,6 +40,8 @@ function Gate() {
       <Routes>
         <Route path="/" element={<DashboardPage />} />
         <Route path="/prices" element={<PricesPage />} />
+        <Route path="/mandis" element={<MandisPage />} />
+        <Route path="/crops" element={<CropsPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </Layout>

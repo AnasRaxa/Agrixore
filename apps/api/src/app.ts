@@ -12,8 +12,9 @@ import type { Config } from './config/env';
 import { createSessions } from './lib/session';
 import { errorHandler, notFound } from './middleware/errorHandler';
 import { AuthService } from './modules/admin/authService';
+import { CatalogService } from './modules/admin/catalogService';
 import { AdminPriceService } from './modules/admin/priceService';
-import type { MandiAdminRepo } from './modules/admin/priceRepo';
+import type { MandiAdminRepo, MandiCatalogRepo } from './modules/admin/priceRepo';
 import { adminRouter } from './modules/admin/routes';
 import type { AdminUserRepo } from './modules/admin/userRepo';
 import { healthRouter } from './modules/health/routes';
@@ -26,7 +27,7 @@ export interface AppDeps {
   logger: Logger;
   mandiRepo: MandiRepo;
   /** Admin dashboard support. It is enabled only when this is given and config.jwtSecret is set. */
-  admin?: { users: AdminUserRepo; prices: MandiAdminRepo; /** Clock for tests. */ now?: () => Date };
+  admin?: { users: AdminUserRepo; prices: MandiAdminRepo & MandiCatalogRepo; /** Clock for tests. */ now?: () => Date };
 }
 
 /** Builds the Express app. No side effects (no listening, no database connection), so tests can call it freely. */
@@ -75,7 +76,10 @@ export function createApp({ config, logger, mandiRepo, admin }: AppDeps): expres
       legacyHeaders: false,
       message: { error: { code: 'RATE_LIMITED', message: 'Too many sign-in attempts. Try again in a few minutes.' } },
     });
-    app.use('/api/v1/admin', adminRouter({ config, auth, prices: new AdminPriceService(admin.prices, admin.now), loginLimiter }));
+    app.use(
+      '/api/v1/admin',
+      adminRouter({ config, auth, prices: new AdminPriceService(admin.prices, admin.prices, admin.now), catalog: new CatalogService(admin.prices), loginLimiter }),
+    );
 
     // The built dashboard is served from the same site as the API, so its sign-in cookie is first-party.
     const dir = config.adminStaticDir;

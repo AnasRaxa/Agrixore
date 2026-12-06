@@ -5,12 +5,13 @@ import { ok } from '../../lib/http';
 import { SESSION_COOKIE, SESSION_COOKIE_PATH, currentAdmin, noStore, requireAdmin, sameSiteGuard } from '../../middleware/admin';
 import type { AdminPriceService } from './priceService';
 import type { AuthService } from './authService';
-import { adminPricesQuery, idParams, loginSchema, priceBatchSchema } from './schema';
+import type { CatalogService } from './catalogService';
+import { adminPricesQuery, catalogIdParams, commodityInputSchema, idParams, loginSchema, marketInputSchema, priceBatchSchema } from './schema';
 
-interface Deps { config: Config; auth: AuthService; prices: AdminPriceService; loginLimiter: RequestHandler }
+interface Deps { config: Config; auth: AuthService; prices: AdminPriceService; catalog: CatalogService; loginLimiter: RequestHandler }
 
-/** /api/v1/admin: sign-in and price management for the dashboard. Input is parsed with zod; failures reach the shared error handler. */
-export function adminRouter({ config, auth, prices, loginLimiter }: Deps): Router {
+/** /api/v1/admin: sign-in, crops, mandis and prices for the dashboard. Input is parsed with zod; failures reach the shared error handler. */
+export function adminRouter({ config, auth, prices, catalog, loginLimiter }: Deps): Router {
   const router = Router();
   router.use(noStore, sameSiteGuard);
 
@@ -42,11 +43,11 @@ export function adminRouter({ config, auth, prices, loginLimiter }: Deps): Route
 
   router.get('/prices', guard, async (req, res) => {
     const q = adminPricesQuery.parse(req.query);
-    const { items, total } = await prices.list({ commodityId: q.commodity, districtId: q.district, from: q.from, to: q.to }, q.page, q.limit);
+    const { items, total } = await prices.list({ commodityId: q.commodity, districtId: q.district, marketId: q.market, from: q.from, to: q.to }, q.page, q.limit);
     ok(res, items, { page: q.page, pageSize: q.limit, total });
   });
 
-  // Create or update prices. Sending the same commodity, district and date again replaces the earlier entry.
+  // Create or update prices. Sending the same crop, mandi and date again replaces the earlier entry.
   router.put('/prices', guard, async (req, res) => {
     const batch = priceBatchSchema.parse(req.body);
     const saved = await prices.save(batch.prices, currentAdmin(res).email);
@@ -56,6 +57,50 @@ export function adminRouter({ config, auth, prices, loginLimiter }: Deps): Route
   router.delete('/prices/:id', guard, async (req, res) => {
     const { id } = idParams.parse(req.params);
     await prices.remove(id);
+    ok(res, { ok: true });
+  });
+
+  // ---- crops
+
+  router.get('/commodities', guard, async (_req, res) => {
+    ok(res, await catalog.listCommodities());
+  });
+
+  router.post('/commodities', guard, async (req, res) => {
+    res.status(201);
+    ok(res, await catalog.createCommodity(commodityInputSchema.parse(req.body)));
+  });
+
+  router.put('/commodities/:id', guard, async (req, res) => {
+    const { id } = catalogIdParams.parse(req.params);
+    ok(res, await catalog.updateCommodity(id, commodityInputSchema.parse(req.body)));
+  });
+
+  router.delete('/commodities/:id', guard, async (req, res) => {
+    const { id } = catalogIdParams.parse(req.params);
+    await catalog.deleteCommodity(id);
+    ok(res, { ok: true });
+  });
+
+  // ---- mandis
+
+  router.get('/markets', guard, async (_req, res) => {
+    ok(res, await catalog.listMarkets());
+  });
+
+  router.post('/markets', guard, async (req, res) => {
+    res.status(201);
+    ok(res, await catalog.createMarket(marketInputSchema.parse(req.body)));
+  });
+
+  router.put('/markets/:id', guard, async (req, res) => {
+    const { id } = catalogIdParams.parse(req.params);
+    ok(res, await catalog.updateMarket(id, marketInputSchema.parse(req.body)));
+  });
+
+  router.delete('/markets/:id', guard, async (req, res) => {
+    const { id } = catalogIdParams.parse(req.params);
+    await catalog.deleteMarket(id);
     ok(res, { ok: true });
   });
 

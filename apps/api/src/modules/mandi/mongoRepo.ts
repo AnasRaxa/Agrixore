@@ -1,18 +1,25 @@
 import mongoose, { Schema, type QueryFilter } from 'mongoose';
-import { MANDI_UNIT, MANUAL_SOURCE, manualMarketId } from '@agrixore/shared';
-import type { AdminPriceDto, CommodityDto, CommodityId, Lang2, MandiPriceDto, MarketDto, PriceInput } from '@agrixore/shared';
+import { MANUAL_SOURCE } from '@agrixore/shared';
+import type { AdminCommodityDto, AdminMarketDto, AdminPriceDto, CommodityDto, Lang2, MandiPriceDto, MarketDto } from '@agrixore/shared';
 import { mongoIsReady } from '../../db/connect';
-import type { AdminPriceFilter, MandiAdminRepo } from '../admin/priceRepo';
+import type { AdminPriceFilter, CommodityRecord, DeleteResult, MandiAdminRepo, MandiCatalogRepo, ManualPriceRow, MarketRecord } from '../admin/priceRepo';
 import type { MandiRepo, PriceQuery } from './repo';
 
-interface CommodityDoc { _id: string; name: Lang2; unit: string }
-interface MarketDoc { _id: string; name: Lang2; districtId: string }
+/** `active` is missing on documents written before crops and mandis could be hidden: missing means shown. */
+interface CommodityDoc { _id: string; name: Lang2; unit: string; active?: boolean }
+interface MarketDoc { _id: string; name: Lang2; districtId: string; active?: boolean }
 interface PriceDoc extends Omit<MandiPriceDto, never> { ingestedAt: Date; /** set for manual prices */ updatedBy?: string; updatedAt?: Date }
 
 const name = { en: { type: String, required: true }, ur: { type: String, required: true } };
 
-const commoditySchema = new Schema<CommodityDoc>({ _id: { type: String, required: true }, name, unit: { type: String, required: true } }, { versionKey: false });
-const marketSchema = new Schema<MarketDoc>({ _id: { type: String, required: true }, name, districtId: { type: String, required: true, index: true } }, { versionKey: false });
+const commoditySchema = new Schema<CommodityDoc>(
+  { _id: { type: String, required: true }, name, unit: { type: String, required: true }, active: { type: Boolean, default: true } },
+  { versionKey: false },
+);
+const marketSchema = new Schema<MarketDoc>(
+  { _id: { type: String, required: true }, name, districtId: { type: String, required: true, index: true }, active: { type: Boolean, default: true } },
+  { versionKey: false },
+);
 const priceSchema = new Schema<PriceDoc>(
   {
     commodityId: { type: String, required: true },
@@ -35,10 +42,13 @@ const priceSchema = new Schema<PriceDoc>(
 // One row per commodity + market + day, so re-importing the same day updates instead of duplicating.
 priceSchema.index({ commodityId: 1, marketId: 1, marketDate: -1 }, { unique: true });
 priceSchema.index({ districtId: 1, marketDate: -1 });
+priceSchema.index({ marketId: 1 });
 
 export const CommodityModel = mongoose.models.Commodity ?? mongoose.model<CommodityDoc>('Commodity', commoditySchema);
 export const MarketModel = mongoose.models.Market ?? mongoose.model<MarketDoc>('Market', marketSchema);
 export const PriceModel = mongoose.models.MandiPrice ?? mongoose.model<PriceDoc>('MandiPrice', priceSchema);
+
+const SHOWN = { active: { $ne: false } };
 
 const toPriceDto = (d: PriceDoc & { _id?: unknown }): MandiPriceDto => ({
   commodityId: d.commodityId, marketId: d.marketId, districtId: d.districtId, marketDate: d.marketDate ?? null,
@@ -47,22 +57,43 @@ const toPriceDto = (d: PriceDoc & { _id?: unknown }): MandiPriceDto => ({
 
 function priceFilter(q: PriceQuery): QueryFilter<PriceDoc> {
   const filter: QueryFilter<PriceDoc> = {};
-  if (q.commodityId) filter.commodityId = q.commodityId;
+  // A single id and an allowlist can both apply: the id must also be in the list.
+  const ids = (one: string | undefined, list: string[] | undefined) => (one ? (!list || list.includes(one) ? one : { $in: [] }) : list ? { $in: list } : undefined);
+  const commodity = ids(q.commodityId, q.commodityIds);
+  const market = ids(q.marketId, q.marketIds);
+  if (commodity !== undefined) filter.commodityId = commodity;
+  if (market !== undefined) filter.marketId = market;
   if (q.districtId) filter.districtId = q.districtId;
-  if (q.marketId) filter.marketId = q.marketId;
   if (q.from || q.to) filter.marketDate = { ...(q.from ? { $gte: q.from } : {}), ...(q.to ? { $lte: q.to } : {}) };
   return filter;
 }
 
-/** MongoDB-backed repo. NOTE: written to match InMemoryMandiRepo, but not run in CI yet (needs a MongoDB instance). */
-export class MongoMandiRepo implements MandiRepo, MandiAdminRepo {
+/** How many prices use each value of `field` (commodityId or marketId). */
+async function countBy(field: 'commodityId' | 'marketId', ids?: string[]): Promise<Map<string, number>> {
+  const rows = await PriceModel.aggregate<{ _id: string; n: number }>([
+    ...(ids ? [{ $match: { [field]: { $in: ids } } }] : []),
+    { $group: { _id: `$${field}`, n: { $sum: 1 } } },
+  ]);
+  return new Map(rows.map((r) => [r._id, r.n]));
+}
+
+const commodityDto = (d: CommodityDoc, counts: Map<string, number>): AdminCommodityDto => ({
+  id: d._id, name: d.name, unit: d.unit, active: d.active !== false, priceCount: counts.get(d._id) ?? 0,
+});
+const marketDto = (d: MarketDoc, counts: Map<string, number>): AdminMarketDto => ({
+  id: d._id, name: d.name, districtId: d.districtId, active: d.active !== false, priceCount: counts.get(d._id) ?? 0,
+});
+const isDuplicateKey = (e: unknown) => typeof e === 'object' && e !== null && (e as { code?: unknown }).code === 11000;
+
+/** MongoDB-backed repo. Same behaviour as InMemoryMandiRepo; the contract tests run against both when TEST_MONGODB_URI is set. */
+export class MongoMandiRepo implements MandiRepo, MandiAdminRepo, MandiCatalogRepo {
   async listCommodities(): Promise<CommodityDto[]> {
-    const docs = await CommodityModel.find().sort({ _id: 1 }).lean<CommodityDoc[]>();
+    const docs = await CommodityModel.find(SHOWN).sort({ _id: 1 }).lean<CommodityDoc[]>();
     return docs.map((d) => ({ id: d._id, name: d.name, unit: d.unit }));
   }
 
   async listMarkets(districtId?: string): Promise<MarketDto[]> {
-    const docs = await MarketModel.find(districtId ? { districtId } : {}).sort({ _id: 1 }).lean<MarketDoc[]>();
+    const docs = await MarketModel.find({ ...SHOWN, ...(districtId ? { districtId } : {}) }).sort({ _id: 1 }).lean<MarketDoc[]>();
     return docs.map((d) => ({ id: d._id, name: d.name, districtId: d.districtId }));
   }
 
@@ -75,7 +106,7 @@ export class MongoMandiRepo implements MandiRepo, MandiAdminRepo {
     return { rows: docs.map(toPriceDto), total };
   }
 
-  async latestPrices(query: Pick<PriceQuery, 'commodityId' | 'districtId' | 'marketId'>) {
+  async latestPrices(query: PriceQuery) {
     const docs = await PriceModel.aggregate<PriceDoc>([
       { $match: priceFilter(query) },
       { $sort: { marketDate: -1 } },
@@ -90,17 +121,76 @@ export class MongoMandiRepo implements MandiRepo, MandiAdminRepo {
     return mongoIsReady();
   }
 
+  // ---- catalog: crops and mandis
+
+  async listAllCommodities(): Promise<AdminCommodityDto[]> {
+    const [docs, counts] = await Promise.all([CommodityModel.find().lean<CommodityDoc[]>(), countBy('commodityId')]);
+    return docs.map((d) => commodityDto(d, counts)).sort((a, b) => a.name.en.localeCompare(b.name.en) || a.id.localeCompare(b.id));
+  }
+
+  async createCommodity(c: CommodityRecord) {
+    try {
+      await CommodityModel.create({ _id: c.id, name: c.name, unit: c.unit, active: c.active });
+    } catch (e) {
+      if (isDuplicateKey(e)) return null;
+      throw e;
+    }
+    return commodityDto({ _id: c.id, name: c.name, unit: c.unit, active: c.active }, new Map());
+  }
+
+  async updateCommodity(id: string, c: Omit<CommodityRecord, 'id'>) {
+    const doc = await CommodityModel.findByIdAndUpdate(id, { $set: { name: c.name, unit: c.unit, active: c.active } }, { returnDocument: 'after' }).lean<CommodityDoc | null>();
+    return doc ? commodityDto(doc, await countBy('commodityId', [id])) : null;
+  }
+
+  async deleteCommodity(id: string): Promise<DeleteResult> {
+    if (!(await CommodityModel.exists({ _id: id }))) return 'not_found';
+    if (await PriceModel.exists({ commodityId: id })) return 'in_use';
+    await CommodityModel.deleteOne({ _id: id });
+    return 'deleted';
+  }
+
+  async listAllMarkets(): Promise<AdminMarketDto[]> {
+    const [docs, counts] = await Promise.all([MarketModel.find().lean<MarketDoc[]>(), countBy('marketId')]);
+    return docs.map((d) => marketDto(d, counts)).sort((a, b) => a.districtId.localeCompare(b.districtId) || a.name.en.localeCompare(b.name.en) || a.id.localeCompare(b.id));
+  }
+
+  async createMarket(m: MarketRecord) {
+    try {
+      await MarketModel.create({ _id: m.id, name: m.name, districtId: m.districtId, active: m.active });
+    } catch (e) {
+      if (isDuplicateKey(e)) return null;
+      throw e;
+    }
+    return marketDto({ _id: m.id, name: m.name, districtId: m.districtId, active: m.active }, new Map());
+  }
+
+  async updateMarket(id: string, m: Omit<MarketRecord, 'id'>) {
+    const current = await MarketModel.findById(id).lean<MarketDoc | null>();
+    if (!current) return null;
+    if (current.districtId !== m.districtId && (await PriceModel.exists({ marketId: id }))) return 'in_use' as const;
+    const doc = await MarketModel.findByIdAndUpdate(id, { $set: { name: m.name, districtId: m.districtId, active: m.active } }, { returnDocument: 'after' }).lean<MarketDoc | null>();
+    return doc ? marketDto(doc, await countBy('marketId', [id])) : null;
+  }
+
+  async deleteMarket(id: string): Promise<DeleteResult> {
+    if (!(await MarketModel.exists({ _id: id }))) return 'not_found';
+    if (await PriceModel.exists({ marketId: id })) return 'in_use';
+    await MarketModel.deleteOne({ _id: id });
+    return 'deleted';
+  }
+
   // ---- write side: manual prices entered by an admin
 
-  async upsertManualPrices(inputs: PriceInput[], editor: string): Promise<AdminPriceDto[]> {
+  async upsertManualPrices(rows: ManualPriceRow[], editor: string): Promise<AdminPriceDto[]> {
     const at = new Date();
     await PriceModel.bulkWrite(
-      inputs.map((i) => ({
+      rows.map((r) => ({
         updateOne: {
-          filter: { commodityId: i.commodityId, marketId: manualMarketId(i.districtId), marketDate: i.marketDate },
+          filter: { commodityId: r.commodityId, marketId: r.marketId, marketDate: r.marketDate },
           update: {
             $set: {
-              districtId: i.districtId, min: i.min, modal: i.modal, max: i.max, unit: MANDI_UNIT, currency: 'PKR', source: MANUAL_SOURCE, sample: false, updatedBy: editor, updatedAt: at,
+              districtId: r.districtId, min: r.min, modal: r.modal, max: r.max, unit: r.unit, currency: 'PKR', source: MANUAL_SOURCE, sample: false, updatedBy: editor, updatedAt: at,
             },
             $setOnInsert: { ingestedAt: at },
           },
@@ -109,7 +199,7 @@ export class MongoMandiRepo implements MandiRepo, MandiAdminRepo {
       })),
     );
     const docs = await PriceModel.find({
-      $or: inputs.map((i) => ({ commodityId: i.commodityId, marketId: manualMarketId(i.districtId), marketDate: i.marketDate })),
+      $or: rows.map((r) => ({ commodityId: r.commodityId, marketId: r.marketId, marketDate: r.marketDate })),
     }).lean<ManualDoc[]>();
     return docs.map(toAdminDto).sort(byNewestFirst);
   }
@@ -117,19 +207,19 @@ export class MongoMandiRepo implements MandiRepo, MandiAdminRepo {
   async listManualPrices(filter: AdminPriceFilter, page: { skip: number; limit: number }) {
     const q = manualFilter(filter);
     const [docs, total] = await Promise.all([
-      PriceModel.find(q).sort({ marketDate: -1, commodityId: 1, districtId: 1 }).skip(page.skip).limit(page.limit).lean<ManualDoc[]>(),
+      PriceModel.find(q).sort({ marketDate: -1, commodityId: 1, marketId: 1 }).skip(page.skip).limit(page.limit).lean<ManualDoc[]>(),
       PriceModel.countDocuments(q),
     ]);
     return { items: docs.map(toAdminDto), total };
   }
 
   async latestManualPrices(filter: { from?: string }) {
-    // Plain queries only: newest first, then keep the first row for each commodity and district.
+    // Plain queries only: newest first, then keep the first row for each commodity and market.
     // The `from` window keeps the amount of data small.
     const docs = await PriceModel.find(manualFilter({ from: filter.from })).sort({ marketDate: -1, updatedAt: -1 }).lean<ManualDoc[]>();
     const newest = new Map<string, ManualDoc>();
     for (const d of docs) {
-      const key = `${d.commodityId}|${d.districtId}`;
+      const key = `${d.commodityId}|${d.marketId}`;
       if (!newest.has(key)) newest.set(key, d);
     }
     return [...newest.values()].map(toAdminDto);
@@ -158,14 +248,14 @@ function manualFilter(f: AdminPriceFilter): QueryFilter<PriceDoc> {
   const filter: QueryFilter<PriceDoc> = { source: MANUAL_SOURCE };
   if (f.commodityId) filter.commodityId = f.commodityId;
   if (f.districtId) filter.districtId = f.districtId;
+  if (f.marketId) filter.marketId = f.marketId;
   if (f.from || f.to) filter.marketDate = { ...(f.from ? { $gte: f.from } : {}), ...(f.to ? { $lte: f.to } : {}) };
   return filter;
 }
 
 const toAdminDto = (d: ManualDoc): AdminPriceDto => ({
   id: d._id.toString(),
-  // Only validated commodity ids are ever written, so narrowing the stored string is safe.
-  commodityId: d.commodityId as CommodityId,
+  commodityId: d.commodityId,
   marketId: d.marketId,
   districtId: d.districtId,
   marketDate: d.marketDate as string,
@@ -175,4 +265,4 @@ const toAdminDto = (d: ManualDoc): AdminPriceDto => ({
 });
 
 const byNewestFirst = (a: AdminPriceDto, b: AdminPriceDto): number =>
-  b.marketDate.localeCompare(a.marketDate) || a.commodityId.localeCompare(b.commodityId) || a.districtId.localeCompare(b.districtId);
+  b.marketDate.localeCompare(a.marketDate) || a.commodityId.localeCompare(b.commodityId) || a.marketId.localeCompare(b.marketId);

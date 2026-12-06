@@ -1,4 +1,4 @@
-import type { AdminPriceDto, AdminProfile, PriceInput, PriceSummary } from '@agrixore/shared';
+import type { AdminCommodityDto, AdminMarketDto, AdminPriceDto, AdminProfile, CommodityInput, MarketInput, PriceInput, PriceSummary } from '@agrixore/shared';
 
 export class ApiError extends Error {
   constructor(
@@ -31,7 +31,7 @@ async function call<T, M = undefined>(method: string, path: string, body?: unkno
   return json as unknown as Envelope<T, M>;
 }
 
-export interface PriceQuery { commodity?: string; district?: string; from?: string; to?: string; page?: number; limit?: number }
+export interface PriceQuery { commodity?: string; district?: string; market?: string; from?: string; to?: string; page?: number; limit?: number }
 const qs = (q: PriceQuery) => {
   const p = new URLSearchParams();
   for (const [k, v] of Object.entries(q)) if (v !== undefined && v !== '') p.set(k, String(v));
@@ -47,4 +47,12 @@ export const api = {
   prices: (q: PriceQuery) => call<AdminPriceDto[], Meta>('GET', `/admin/prices${qs(q)}`).then((r) => ({ items: r.data, total: r.meta.total ?? r.data.length })),
   savePrices: (batch: { prices: PriceInput[] }) => call<AdminPriceDto[]>('PUT', '/admin/prices', batch).then((r) => r.data),
   deletePrice: (id: string) => call<{ ok: true }>('DELETE', `/admin/prices/${id}`).then(() => undefined),
+  commodities: () => call<AdminCommodityDto[]>('GET', '/admin/commodities').then((r) => r.data),
+  createCommodity: (c: CommodityInput) => call<AdminCommodityDto>('POST', '/admin/commodities', c).then((r) => r.data),
+  updateCommodity: (id: string, c: CommodityInput) => call<AdminCommodityDto>('PUT', `/admin/commodities/${encodeURIComponent(id)}`, c).then((r) => r.data),
+  deleteCommodity: (id: string) => call<{ ok: true }>('DELETE', `/admin/commodities/${encodeURIComponent(id)}`).then(() => undefined),
+  markets: () => call<AdminMarketDto[]>('GET', '/admin/markets').then((r) => r.data),
+  createMarket: (m: MarketInput) => call<AdminMarketDto>('POST', '/admin/markets', m).then((r) => r.data),
+  updateMarket: (id: string, m: MarketInput) => call<AdminMarketDto>('PUT', `/admin/markets/${encodeURIComponent(id)}`, m).then((r) => r.data),
+  deleteMarket: (id: string) => call<{ ok: true }>('DELETE', `/admin/markets/${encodeURIComponent(id)}`).then(() => undefined),
 };

@@ -6,9 +6,9 @@ export interface PriceRow {
   min: number;
   modal: number;
   max: number;
+  /** For example "PKR/40kg". Missing in prices cached by older app versions: those were all per 40 kg. */
+  unit?: string;
   /** ISO date of the market day. null for sample data. */
   marketDate: string | null;
   sample: boolean;
 }
-
-export const COMMODITIES = ['wheat', 'rice', 'maize', 'cotton', 'onion', 'potato', 'tomato'] as const;

@@ -23,7 +23,7 @@ describe('convertArea', () => {
   it('20 marla = 1 kanal', () => expect(convertArea(20, 'marla', 'kanal')).toBeCloseTo(1, 6));
 });
 
-import { COMMODITY_IDS, DISTRICT_IDS, addDays, isRealDate, manualMarketId, todayInPakistan, validatePriceValues } from './index';
+import { DEFAULT_COMMODITIES, DISTRICT_IDS, MANDI_UNITS, addDays, isRealDate, marketIdFor, slugify, todayInPakistan, validatePriceValues } from './index';
 
 describe('validatePriceValues', () => {
   const ok = { min: 3800, modal: 4000, max: 4200 };
@@ -48,11 +48,24 @@ describe('isRealDate', () => {
 });
 
 describe('shared lists and helpers', () => {
-  it('has 7 commodities and unique district ids', () => {
-    expect(COMMODITY_IDS).toHaveLength(7);
+  it('starts with 7 crops and has unique district ids', () => {
+    expect(DEFAULT_COMMODITIES).toHaveLength(7);
+    expect(DEFAULT_COMMODITIES.every((c) => slugify(c.id) === c.id && c.name.en && c.name.ur)).toBe(true);
     expect(new Set(DISTRICT_IDS).size).toBe(DISTRICT_IDS.length);
+    expect(MANDI_UNITS[0]).toBe('PKR/40kg');
   });
-  it('names the district-wide manual market', () => expect(manualMarketId('lahore')).toBe('lahore-manual'));
+  it('makes ids from English names', () => {
+    expect(slugify('  Vehari Grain Market ')).toBe('vehari-grain-market');
+    expect(slugify('Sugar-cane (desi)')).toBe('sugar-cane-desi');
+    expect(slugify('گنا')).toBe('');
+    expect(slugify('a'.repeat(39) + ' b')).toBe('a'.repeat(39));
+  });
+  it('names a mandi after its district without repeating it', () => {
+    expect(marketIdFor('multan', 'Ghalla Mandi')).toBe('multan-ghalla-mandi');
+    expect(marketIdFor('vehari', 'Vehari Grain Market')).toBe('vehari-grain-market');
+    expect(marketIdFor('vehari', 'Vehari')).toBe('vehari');
+    expect(marketIdFor('vehari', 'منڈی')).toBe('');
+  });
   it('uses the Pakistan calendar day', () => {
     expect(todayInPakistan(new Date('2026-10-10T20:00:00Z'))).toBe('2026-10-11'); // already past midnight in Pakistan (UTC+5)
     expect(todayInPakistan(new Date('2026-10-10T18:00:00Z'))).toBe('2026-10-10');

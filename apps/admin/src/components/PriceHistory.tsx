@@ -3,7 +3,7 @@ import { Pencil, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import type { AdminPriceDto } from '@agrixore/shared';
 import { api } from '../api';
-import { COMMODITY_IDS, COMMODITY_LABEL, DISTRICTS, commodityLabel, districtLabel } from '../labels';
+import { districtLabel, marketsByDistrict, namesFrom, unitLabel, useCommodities, useMarkets } from '../catalog';
 import { formatDate, formatDateTime, formatPkr } from '../lib/format';
 import { Button, Card, Notice, Spinner, inputClass } from './ui';
 
@@ -12,12 +12,17 @@ const PAGE_SIZE = 25;
 export function PriceHistory({ onEdit }: { onEdit: (r: AdminPriceDto) => void }) {
   const qc = useQueryClient();
   const [commodity, setCommodity] = useState('');
-  const [district, setDistrict] = useState('');
+  const [market, setMarket] = useState('');
+  const commodities = useCommodities();
+  const markets = useMarkets();
+  const names = namesFrom(commodities.data, markets.data);
+  const commodityLabel = names.commodity;
+  const where = (r: AdminPriceDto) => `${names.market(r.marketId)}, ${districtLabel(r.districtId)}`;
   const [page, setPage] = useState(1);
 
   const list = useQuery({
-    queryKey: ['prices', 'history', commodity, district, page],
-    queryFn: () => api.prices({ commodity, district, page, limit: PAGE_SIZE }),
+    queryKey: ['prices', 'history', commodity, market, page],
+    queryFn: () => api.prices({ commodity, market, page, limit: PAGE_SIZE }),
     placeholderData: (prev) => prev,
   });
 
@@ -26,11 +31,12 @@ export function PriceHistory({ onEdit }: { onEdit: (r: AdminPriceDto) => void })
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: ['prices'] });
       void qc.invalidateQueries({ queryKey: ['summary'] });
+      void qc.invalidateQueries({ queryKey: ['catalog'] }); // price counts
     },
   });
 
   const confirmDelete = (r: AdminPriceDto) => {
-    if (window.confirm(`Delete the ${commodityLabel(r.commodityId)} price for ${districtLabel(r.districtId)} on ${formatDate(r.marketDate)}?\n\nFarmers will stop seeing it.`)) del.mutate(r);
+    if (window.confirm(`Delete the ${commodityLabel(r.commodityId)} price at ${where(r)} on ${formatDate(r.marketDate)}?\n\nFarmers will stop seeing it.`)) del.mutate(r);
   };
 
   const total = list.data?.total ?? 0;
@@ -43,17 +49,21 @@ export function PriceHistory({ onEdit }: { onEdit: (r: AdminPriceDto) => void })
 
       <div className="mb-4 grid gap-3 sm:grid-cols-2">
         <div>
-          <label htmlFor="f-commodity" className="mb-1 block text-sm font-medium">Commodity</label>
+          <label htmlFor="f-commodity" className="mb-1 block text-sm font-medium">Crop</label>
           <select id="f-commodity" value={commodity} onChange={(e) => { setCommodity(e.target.value); setPage(1); }} className={inputClass}>
-            <option value="">All commodities</option>
-            {COMMODITY_IDS.map((id) => <option key={id} value={id}>{COMMODITY_LABEL[id]}</option>)}
+            <option value="">All crops</option>
+            {commodities.data?.map((c) => <option key={c.id} value={c.id}>{c.name.en}{c.active ? '' : ' (hidden)'}</option>)}
           </select>
         </div>
         <div>
-          <label htmlFor="f-district" className="mb-1 block text-sm font-medium">District</label>
-          <select id="f-district" value={district} onChange={(e) => { setDistrict(e.target.value); setPage(1); }} className={inputClass}>
-            <option value="">All districts</option>
-            {DISTRICTS.map((d) => <option key={d.id} value={d.id}>{d.name.en}</option>)}
+          <label htmlFor="f-market" className="mb-1 block text-sm font-medium">Mandi</label>
+          <select id="f-market" value={market} onChange={(e) => { setMarket(e.target.value); setPage(1); }} className={inputClass}>
+            <option value="">All mandis</option>
+            {markets.data && marketsByDistrict(markets.data).map((g) => (
+              <optgroup key={g.districtId} label={g.label}>
+                {g.markets.map((m) => <option key={m.id} value={m.id}>{m.name.en}{m.active ? '' : ' (hidden)'}</option>)}
+              </optgroup>
+            ))}
           </select>
         </div>
       </div>
@@ -68,7 +78,7 @@ export function PriceHistory({ onEdit }: { onEdit: (r: AdminPriceDto) => void })
             {list.data.items.map((r) => (
               <li key={r.id} className="rounded-xl border border-line p-3">
                 <div className="flex items-baseline justify-between gap-2">
-                  <span className="font-semibold">{commodityLabel(r.commodityId)} <span className="font-normal text-muted">· {districtLabel(r.districtId)}</span></span>
+                  <span className="font-semibold">{commodityLabel(r.commodityId)} <span className="font-normal text-muted">· {where(r)}</span></span>
                   <span className="text-sm text-muted">{formatDate(r.marketDate)}</span>
                 </div>
                 <dl className="my-2 grid grid-cols-3 gap-2 text-sm">
@@ -78,18 +88,18 @@ export function PriceHistory({ onEdit }: { onEdit: (r: AdminPriceDto) => void })
                 </dl>
                 <p className="truncate text-xs text-muted" title={r.updatedBy}>{r.updatedBy} · {formatDateTime(r.updatedAt)}</p>
                 <div className="mt-2 flex gap-2">
-                  <Button variant="secondary" className="flex-1 py-1.5" onClick={() => onEdit(r)} aria-label={`Edit ${commodityLabel(r.commodityId)} in ${districtLabel(r.districtId)} on ${formatDate(r.marketDate)}`}><Pencil aria-hidden="true" className="size-4" />Edit</Button>
-                  <Button variant="danger" className="flex-1 py-1.5" onClick={() => confirmDelete(r)} disabled={del.isPending} aria-label={`Delete ${commodityLabel(r.commodityId)} in ${districtLabel(r.districtId)} on ${formatDate(r.marketDate)}`}><Trash2 aria-hidden="true" className="size-4" />Delete</Button>
+                  <Button variant="secondary" className="flex-1 py-1.5" onClick={() => onEdit(r)} aria-label={`Edit ${commodityLabel(r.commodityId)} at ${where(r)} on ${formatDate(r.marketDate)}`}><Pencil aria-hidden="true" className="size-4" />Edit</Button>
+                  <Button variant="danger" className="flex-1 py-1.5" onClick={() => confirmDelete(r)} disabled={del.isPending} aria-label={`Delete ${commodityLabel(r.commodityId)} at ${where(r)} on ${formatDate(r.marketDate)}`}><Trash2 aria-hidden="true" className="size-4" />Delete</Button>
                 </div>
               </li>
             ))}
           </ul>
           <div className="relative hidden overflow-x-auto sm:block">
             <table className="w-full min-w-[40rem] text-sm">
-              <caption className="sr-only">Saved prices, in PKR per 40 kg</caption>
+              <caption className="sr-only">Saved prices, in PKR</caption>
               <thead>
                 <tr className="border-b border-line text-muted">
-                  {['Date', 'Commodity', 'District', 'Lowest', 'Typical', 'Highest', 'Saved by'].map((h) => <th key={h} scope="col" className="py-2 pe-3 text-start font-medium">{h}</th>)}
+                  {['Date', 'Crop', 'Mandi', 'Lowest', 'Typical', 'Highest', 'Saved by'].map((h) => <th key={h} scope="col" className="py-2 pe-3 text-start font-medium">{h}</th>)}
                   <th scope="col" className="py-2 text-end font-medium"><span className="sr-only">Actions</span></th>
                 </tr>
               </thead>
@@ -97,15 +107,15 @@ export function PriceHistory({ onEdit }: { onEdit: (r: AdminPriceDto) => void })
                 {list.data.items.map((r) => (
                   <tr key={r.id} className="border-b border-line/60 last:border-0">
                     <td className="py-2 pe-3 whitespace-nowrap">{formatDate(r.marketDate)}</td>
-                    <td className="py-2 pe-3 font-semibold">{commodityLabel(r.commodityId)}</td>
-                    <td className="py-2 pe-3">{districtLabel(r.districtId)}</td>
+                    <td className="py-2 pe-3"><span className="font-semibold">{commodityLabel(r.commodityId)}</span><span className="block text-xs text-muted">PKR {unitLabel(r.unit)}</span></td>
+                    <td className="py-2 pe-3">{names.market(r.marketId)}<span className="block text-xs text-muted">{districtLabel(r.districtId)}</span></td>
                     <td className="py-2 pe-3 tabular-nums">{formatPkr(r.min)}</td>
                     <td className="py-2 pe-3 font-semibold tabular-nums">{formatPkr(r.modal)}</td>
                     <td className="py-2 pe-3 tabular-nums">{formatPkr(r.max)}</td>
                     <td className="py-2 pe-3 text-xs text-muted"><span className="block max-w-40 truncate" title={r.updatedBy}>{r.updatedBy}</span>{formatDateTime(r.updatedAt)}</td>
                     <td className="py-2 text-end whitespace-nowrap">
-                      <Button variant="ghost" className="px-2 py-1" onClick={() => onEdit(r)} aria-label={`Edit ${commodityLabel(r.commodityId)} in ${districtLabel(r.districtId)} on ${formatDate(r.marketDate)}`}><Pencil aria-hidden="true" className="size-4" />Edit</Button>
-                      <Button variant="danger" className="ms-1 px-2 py-1" onClick={() => confirmDelete(r)} disabled={del.isPending} aria-label={`Delete ${commodityLabel(r.commodityId)} in ${districtLabel(r.districtId)} on ${formatDate(r.marketDate)}`}><Trash2 aria-hidden="true" className="size-4" />Delete</Button>
+                      <Button variant="ghost" className="px-2 py-1" onClick={() => onEdit(r)} aria-label={`Edit ${commodityLabel(r.commodityId)} at ${where(r)} on ${formatDate(r.marketDate)}`}><Pencil aria-hidden="true" className="size-4" />Edit</Button>
+                      <Button variant="danger" className="ms-1 px-2 py-1" onClick={() => confirmDelete(r)} disabled={del.isPending} aria-label={`Delete ${commodityLabel(r.commodityId)} at ${where(r)} on ${formatDate(r.marketDate)}`}><Trash2 aria-hidden="true" className="size-4" />Delete</Button>
                     </td>
                   </tr>
                 ))}

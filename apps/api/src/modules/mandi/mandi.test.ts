@@ -9,10 +9,14 @@ const row = (over: Partial<MandiPriceDto>): MandiPriceDto => ({
   min: 100, modal: 110, max: 120, unit: 'PKR/40kg', currency: 'PKR', source: 'test-fixture', sample: false, ...over,
 });
 
+const market = (id: string, districtId: string) => ({ id, districtId, name: { en: id, ur: id } });
+/** Prices are only shown for mandis in the catalog, so the fixtures' mandis are added to it. */
+const markets = [...sampleData.markets, market('m1', 'faisalabad'), market('m2', 'multan'), market('faisalabad-manual', 'faisalabad'), market('faisalabad-other', 'faisalabad')];
+
 // Test fixture values only. They are not real prices.
 const fixture: MandiData = {
   commodities: sampleData.commodities,
-  markets: sampleData.markets,
+  markets,
   prices: [
     row({ marketDate: '2026-01-08', modal: 101 }),
     row({ marketDate: '2026-01-09', modal: 105 }),
@@ -84,7 +88,7 @@ describe('real prices beside sample prices', () => {
   // Fixture values only, not real prices.
   const mixed: MandiData = {
     commodities: sampleData.commodities,
-    markets: sampleData.markets,
+    markets,
     prices: [
       row({ marketId: 'faisalabad-sample', source: 'sample', sample: true, modal: 999 }),
       row({ marketId: 'faisalabad-manual', source: 'manual', modal: 110 }),
@@ -121,5 +125,13 @@ describe('sample data safety', () => {
   it('lets clients cache price lists briefly', async () => {
     const res = await request(buildTestApp()).get('/api/v1/mandi/prices/latest');
     expect(res.headers['cache-control']).toContain('max-age=300');
+  });
+});
+
+describe('prices outside the catalog', () => {
+  it('are not shown when their mandi or crop is not in the catalog', async () => {
+    const data: MandiData = { commodities: sampleData.commodities, markets, prices: [row({}), row({ marketId: 'gone' }), row({ commodityId: 'gold' })] };
+    const res = await request(buildTestApp({ data })).get('/api/v1/mandi/prices/latest');
+    expect(res.body.data.map((r: MandiPriceDto) => `${r.commodityId}|${r.marketId}`)).toEqual(['wheat|m1']);
   });
 });

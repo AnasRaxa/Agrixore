@@ -209,7 +209,7 @@
     "title": "Mandi prices",
     "sampleTitle": "Sample data",
     "sampleBody": "These are example numbers to preview the screen. They are not real prices.",
-    "unit": "PKR per 40 kg",
+    "unit": "Prices in rupees (PKR)",
     "modal": "Typical",
     "min": "Low",
     "max": "High",
@@ -236,7 +236,14 @@
       "potato": "Potato",
       "tomato": "Tomato"
     },
-    "sampleSomeBody": "Cards marked Sample show example numbers, not real prices. Real prices are shown where we have them."
+    "sampleSomeBody": "Cards marked Sample show example numbers, not real prices. Real prices are shown where we have them.",
+    "nearestFirst": "Mandis nearest to you are shown first.",
+    "units": {
+      "40kg": "PKR per 40 kg",
+      "kg": "PKR per kg",
+      "100kg": "PKR per 100 kg",
+      "dozen": "PKR per dozen"
+    }
   },
   "settings": {
     "title": "Settings",

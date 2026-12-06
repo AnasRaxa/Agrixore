@@ -43,3 +43,9 @@ body {
 }
 
 :focus-visible { outline: 3px solid var(--leaf); outline-offset: 2px; }
+
+/* Urdu names typed by the admin: a font that has the letters (no extra download) and room for them. */
+.font-urdu {
+  font-family: 'Noto Naskh Arabic', 'Segoe UI', Tahoma, serif;
+  line-height: 1.9;
+}
