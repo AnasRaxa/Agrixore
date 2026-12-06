@@ -80,6 +80,32 @@ describe('GET /mandi/prices/latest', () => {
   });
 });
 
+describe('real prices beside sample prices', () => {
+  // Fixture values only, not real prices.
+  const mixed: MandiData = {
+    commodities: sampleData.commodities,
+    markets: sampleData.markets,
+    prices: [
+      row({ marketId: 'faisalabad-sample', source: 'sample', sample: true, modal: 999 }),
+      row({ marketId: 'faisalabad-manual', source: 'manual', modal: 110 }),
+      row({ marketId: 'faisalabad-other', source: 'manual', modal: 115 }),
+      row({ commodityId: 'rice', marketId: 'faisalabad-sample', source: 'sample', sample: true, modal: 210 }),
+    ],
+  };
+
+  it('hides the sample row when a real price exists for the same commodity and district', async () => {
+    const res = await request(buildTestApp({ data: mixed })).get('/api/v1/mandi/prices/latest');
+    const wheat = res.body.data.filter((r: MandiPriceDto) => r.commodityId === 'wheat');
+    expect(wheat.map((r: MandiPriceDto) => r.marketId).sort()).toEqual(['faisalabad-manual', 'faisalabad-other']);
+    expect(wheat.every((r: MandiPriceDto) => !r.sample)).toBe(true);
+  });
+
+  it('keeps sample rows where there is no real price yet', async () => {
+    const res = await request(buildTestApp({ data: mixed })).get('/api/v1/mandi/prices/latest');
+    expect(res.body.data.find((r: MandiPriceDto) => r.commodityId === 'rice')).toMatchObject({ sample: true });
+  });
+});
+
 describe('sample data safety', () => {
   it('flags every sample row as sample', async () => {
     const res = await request(buildTestApp()).get('/api/v1/mandi/prices/latest');

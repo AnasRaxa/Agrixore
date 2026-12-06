@@ -1,6 +1,8 @@
 export interface PriceRow {
   commodityId: string;
   districtId: string;
+  /** Market the price is from. Missing in prices cached by older app versions and in built-in sample rows. */
+  marketId?: string;
   min: number;
   modal: number;
   max: number;

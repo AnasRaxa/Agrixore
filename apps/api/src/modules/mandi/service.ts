@@ -1,4 +1,4 @@
-import type { CommodityDto, MandiPriceDto, MarketDto } from '@agrixore/shared';
+import { preferRealPrices, type CommodityDto, type MandiPriceDto, type MarketDto } from '@agrixore/shared';
 import type { MandiRepo } from './repo';
 
 export interface PricesInput {
@@ -29,7 +29,8 @@ export class MandiService {
     );
   }
 
-  latest(input: { commodity?: string; district?: string; market?: string }): Promise<MandiPriceDto[]> {
-    return this.repo.latestPrices({ commodityId: input.commodity, districtId: input.district, marketId: input.market });
+  /** Newest price per commodity and market. Sample rows are hidden where a real price exists for the same commodity and district. */
+  async latest(input: { commodity?: string; district?: string; market?: string }): Promise<MandiPriceDto[]> {
+    return preferRealPrices(await this.repo.latestPrices({ commodityId: input.commodity, districtId: input.district, marketId: input.market }));
   }
 }

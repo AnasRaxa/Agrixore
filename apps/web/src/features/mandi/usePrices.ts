@@ -1,6 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useQuery } from '@tanstack/react-query';
-import type { ApiEnvelope, MandiPriceDto } from '@agrixore/shared';
+import { preferRealPrices, type ApiEnvelope, type MandiPriceDto } from '@agrixore/shared';
 import { db } from '../../db/db';
 import { useOnline } from '../../lib/online';
 import { SAMPLE_ROWS } from './sample';
@@ -25,7 +25,7 @@ export function usePrices() {
       if (!res.ok) throw new Error(`Price request failed (${res.status})`);
       const json = (await res.json()) as ApiEnvelope<MandiPriceDto[]>;
       const rows: PriceRow[] = json.data.map((r) => ({
-        commodityId: r.commodityId, districtId: r.districtId, min: r.min, modal: r.modal, max: r.max, marketDate: r.marketDate, sample: r.sample,
+        commodityId: r.commodityId, districtId: r.districtId, marketId: r.marketId, min: r.min, modal: r.modal, max: r.max, marketDate: r.marketDate, sample: r.sample,
       }));
       await db.priceCache.put({ queryKey: 'all', rows, fetchedAt: Date.now() });
       return true;
@@ -33,11 +33,13 @@ export function usePrices() {
   });
 
   const record = cached?.record;
-  const rows = record?.rows ?? SAMPLE_ROWS;
+  // Also applied here for prices cached before the API hid sample rows next to real ones.
+  const rows = preferRealPrices(record?.rows ?? SAMPLE_ROWS);
   return {
     rows,
     fetchedAt: record?.fetchedAt ?? null,
-    isSample: rows.some((r) => r.sample),
+    /** Every row is sample data (no backend yet, or no real prices entered). */
+    allSample: rows.every((r) => r.sample),
     online,
     isError: query.isError,
   };
