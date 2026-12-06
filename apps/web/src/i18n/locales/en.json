@@ -132,7 +132,25 @@
     "shareText": "Agrixore: {{crop}}, {{headline}} ({{percent}}% sure). Advisory only.",
     "model": "Model {{version}}",
     "experimentalTitle": "Experimental model",
-    "experimentalBody": "This model was trained on public photos and has not been tested on real farms yet. Use it as a guide and confirm with an expert."
+    "experimentalBody": "This model was trained on public photos and has not been tested on real farms yet. Use it as a guide and confirm with an expert.",
+    "crop": {
+      "switchedTitle": "This looks like {{crop}}",
+      "switched": "You chose {{chosen}}, but this photo looks like a {{crop}} leaf ({{percent}}% sure). The result below is for {{crop}}.",
+      "showAs": "Show the result for {{crop}} instead",
+      "notCropHeadline": "This does not look like a corn, wheat or cotton leaf",
+      "notCropHelp": "Take a clear photo of one corn, wheat or cotton leaf. Other plants are not supported yet.",
+      "notCrop": "The app can only check corn, wheat and cotton. If this really is one of them, you can still see a result, but it will be less certain.",
+      "showAnyway": "Show a result anyway",
+      "detected": "This looks like a {{crop}} leaf ({{percent}}% sure), so {{crop}} diseases were checked. Because you chose Not sure, the result is shown with less certainty.",
+      "unclear": "We could not tell which crop this is, so all crops were checked. Choose the crop next time for a better result.",
+      "overridden": "Showing the result for {{chosen}}, as you asked. The photo did not look like {{chosen}}, so this result is less certain.",
+      "overrideFailed": "This scan was made with an older model. Scan the leaf again and choose the crop.",
+      "overriddenAnyCrop": "Showing a result anyway, as you asked. The photo did not look like corn, wheat or cotton, so this result is less certain."
+    },
+    "caution": {
+      "title": "Check this result carefully",
+      "body": "In our tests on real field photos, the model often got this result wrong. Look closely at the plant and confirm with an agriculture expert before you act."
+    }
   },
   "history": {
     "title": "Scan history",

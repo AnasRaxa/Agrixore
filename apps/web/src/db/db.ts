@@ -2,6 +2,7 @@ import Dexie, { type EntityTable } from 'dexie';
 import type { CropChoice, Prediction, ScanState } from '@agrixore/shared';
 import type { Forecast } from '../features/weather/types';
 import type { PriceRow } from '../features/mandi/types';
+import type { CropCheck } from '../ml/cropCheck';
 
 export interface SettingRecord { key: string; value: unknown }
 
@@ -17,6 +18,15 @@ export interface ScanRecord {
   engine: 'onnx' | 'demo';
   /** Model had no field validation when this scan was made. Shown as a notice on the result. */
   experimental?: boolean;
+  /**
+   * What the crop check found (models with a crop head). `crop` is the crop whose diseases were used,
+   * `cropCheck.chosen` the one the farmer picked. Optional fields only: no schema or index change.
+   */
+  cropCheck?: CropCheck;
+  /** Raw disease logits, so the result can be shown for the farmer's own crop choice without re-running the model. */
+  logits?: number[];
+  /** The top class is one that field-photo tests found weak: the result shows a caution. */
+  caution?: boolean;
   thumbnail: Blob;
   image: Blob;
 }

@@ -1,5 +1,7 @@
-import type { CropChoice } from '@agrixore/shared';
+import type { CropChoice, Prediction } from '@agrixore/shared';
+import { checkCrop } from './cropCheck';
 import { demoClassify } from './demo';
+import { cropProbabilities, predictionsFor } from './postprocess';
 import type { InferenceResult, ModelManifest, WorkerCall, WorkerRequest, WorkerResponse } from './types';
 
 const BASE = import.meta.env.BASE_URL;
@@ -55,14 +57,47 @@ export function getEngine(): Promise<Engine> {
   return enginePromise;
 }
 
-/** Classifies a decoded photo on-device. `seed` only matters in demo mode. */
+/** Is the top class one that field-photo tests found weak? (manifest `fieldCheck: "weak"`) */
+function isWeak(manifest: ModelManifest, top: Prediction | undefined): boolean {
+  return !!top && manifest.classes.some((c) => c.id === top.classId && c.fieldCheck === 'weak');
+}
+
+/**
+ * Classifies a decoded photo on-device. The crop check (when the model has a crop head) may use another crop
+ * than the one chosen, see ml/cropCheck.ts. `seed` only matters in demo mode.
+ */
 export async function classify(bitmap: ImageBitmap, crop: CropChoice, seed: number): Promise<InferenceResult> {
   const engine = await getEngine();
   if (engine.kind === 'demo') {
     bitmap.close();
-    return demoClassify(crop, seed);
+    return { ...demoClassify(crop, seed), cropCheck: checkCrop(crop, null, null) };
   }
-  const res = await call(engine.worker, { type: 'infer', bitmap, crop }, [bitmap]);
-  if (!res.ok || !res.predictions) throw new Error(res.ok ? 'No predictions' : res.error);
-  return { engine: 'onnx', modelVersion: engine.manifest.version, experimental: engine.manifest.experimental, predictions: res.predictions, latencyMs: res.latencyMs ?? 0 };
+  const res = await call(engine.worker, { type: 'infer', bitmap }, [bitmap]);
+  if (!res.ok || !res.logits) throw new Error(res.ok ? 'No predictions' : res.error);
+  const { manifest } = engine;
+  const head = manifest.cropHead;
+  const probs = head && res.cropLogits ? cropProbabilities(res.cropLogits, head) : null;
+  const cropCheck = checkCrop(crop, probs, head?.thresholds ?? null);
+  const predictions = predictionsFor(res.logits, manifest, cropCheck.crop);
+  return {
+    engine: 'onnx',
+    modelVersion: manifest.version,
+    experimental: manifest.experimental,
+    predictions,
+    latencyMs: res.latencyMs ?? 0,
+    logits: res.logits,
+    cropCheck,
+    caution: isWeak(manifest, predictions[0]),
+  };
+}
+
+/**
+ * Results for another crop from saved logits, without running the model again.
+ * Returns null when the saved scan came from a different model version than the installed one.
+ */
+export async function predictionsForCrop(logits: number[], modelVersion: string, crop: CropChoice): Promise<{ predictions: Prediction[]; caution: boolean } | null> {
+  const engine = await getEngine();
+  if (engine.kind !== 'onnx' || engine.manifest.version !== modelVersion) return null;
+  const predictions = predictionsFor(logits, engine.manifest, crop);
+  return { predictions, caution: isWeak(engine.manifest, predictions[0]) };
 }

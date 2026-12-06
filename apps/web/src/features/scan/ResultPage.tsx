@@ -14,6 +14,7 @@ import { shareText } from '../../lib/share';
 import { getContent } from '../../ml/content';
 import { ltr } from '../../lib/bidi';
 import { cn } from '../../lib/cn';
+import { CropNotice } from './CropNotice';
 import { scanHeadline } from './describe';
 
 const STATE_TONE: Record<ScanState, string> = {
@@ -44,11 +45,12 @@ export function ResultPage() {
   }
 
   const content: DiseaseContent | undefined = getContent(scan.topClassId);
-  const headline = scanHeadline(scan.state, scan.topClassId, lang, t);
+  const notCrop = scan.cropCheck?.verdict === 'notCrop';
+  const headline = notCrop ? t('result.crop.notCropHeadline') : scanHeadline(scan.state, scan.topClassId, lang, t);
   const percent = Math.round(scan.confidence * 100);
   const showReport = (scan.state === 'confident' || scan.state === 'possible' || scan.state === 'healthy') && content;
   const reviewed = content?.reviewStatus === 'reviewed';
-  const helpKey = `result.help.${scan.state}`;
+  const helpKey = notCrop ? 'result.crop.notCropHelp' : `result.help.${scan.state}`;
   const hasHelp = ['possible', 'unsure', 'not_a_leaf', 'error'].includes(scan.state);
 
   async function remove() {
@@ -89,6 +91,14 @@ export function ResultPage() {
       {scan.engine === 'onnx' && scan.experimental && (
         <Notice tone="warn" icon={<FlaskConical aria-hidden="true" className="size-5" />} title={t('result.experimentalTitle')}>
           {t('result.experimentalBody')}
+        </Notice>
+      )}
+
+      <CropNotice scan={scan} />
+
+      {scan.caution && showReport && (
+        <Notice tone="warn" icon={<TriangleAlert aria-hidden="true" className="size-5" />} title={t('result.caution.title')}>
+          {t('result.caution.body')}
         </Notice>
       )}
 
