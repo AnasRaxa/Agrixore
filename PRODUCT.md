@@ -175,6 +175,7 @@ For the FYP, **P1 and P2 are the evaluated scope**. P3 and P4 are a documented r
 **F-DD-01 Capture.** Take a photo with the camera (rear camera preferred) or choose from gallery. Works offline.
 
 **F-DD-02 Crop selection.** Chips: Corn, Wheat, Cotton, and "Not sure". Default to the last used crop. A chosen crop restricts predictions to that crop's classes (higher accuracy). "Not sure" runs all classes and caps the displayed trust level (lower confidence by design).
+- **Crop check** (when the model has a crop head, see ARCHITECTURE.md 7.2): if the photo clearly shows another supported crop, the result is given for that crop with a clear notice and a one-tap way back to the farmer's choice; if it looks like another plant, the app says it is not a corn, wheat or cotton leaf and offers "show a result anyway" at reduced trust. With "Not sure", a clearly recognised crop is used instead of all classes (trust still capped).
 
 **F-DD-03 Not-a-leaf rejection.** If the photo does not look like a plant leaf, say so clearly and ask for a new photo. Never guess. Implemented with a dedicated `not_a_leaf` class plus a confidence threshold.
 

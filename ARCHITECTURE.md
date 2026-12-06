@@ -261,6 +261,12 @@ photo (Blob)
 ```
 The web app reads class ids **only from the manifest**; the class list must never be hard-coded in the UI. Values above are placeholders until training is done.
 
+Optional fields (model 0.4.1 and later):
+- `classes[].fieldCheck: "weak"`: field-style test photos showed this class to be unreliable; the result shows a "check this result carefully" notice.
+- `outputs: { "logits": "logits" }`: output names. Without it the first output is the disease logits.
+- `cropHead: { "output": "crop_logits", "labels": ["maize","wheat","cotton","other"], "temperature": 1.0, "thresholds": { "otherMin", "switchMin", "detectMin" } }`: a second output that says which crop the photo shows. It is a linear layer on the disease model's pooled features, trained by `ml/scripts/crop_head.py`; the disease weights do not change. After every scan `apps/web/src/ml/cropCheck.ts` decides: keep the chosen crop, switch to the crop the photo clearly shows (with a notice and a "show the result for my crop instead" button), recognise the crop when the farmer chose "Not sure", or turn the photo away as "not a corn, wheat or cotton leaf" (with "show a result anyway"). Overrides and "Not sure" cap the trust level at "possible".
+- `calibration`: how `temperature` was fitted (`ml/scripts/calibrate_disease.py`).
+
 ### 7.3 Training and export pipeline (`ml/`, Python)
 1. **Dataset audit:** list sources, licenses, class counts, image quality; record in `ml/DATASETS.md`. Datasets are git-ignored.
 2. **Splits:** stratified train/val/test **before** any augmentation. Public leaf datasets contain near-duplicate augmented images, so split by source/image group to avoid leakage. Keep a **separate field-photo test set** that never enters training.

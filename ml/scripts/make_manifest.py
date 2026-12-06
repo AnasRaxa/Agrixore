@@ -4,6 +4,9 @@ Usage: python ml/scripts/make_manifest.py [--reports ml/reports/model-v4] [--out
 
 The training notebook names classes corn_* / cotton_curl_virus; the app uses maize_* / cotton_leaf_curl_virus.
 That renaming lives here (APP_IDS) so the ONNX file never has to change. Class ORDER must stay exactly as trained.
+
+Values added later by other scripts are kept when the manifest is rebuilt: `temperature` and `calibration`
+(ml/scripts/calibrate_disease.py), `outputs` and `cropHead` (ml/scripts/crop_head.py).
 """
 import argparse, hashlib, json, pathlib
 
@@ -23,11 +26,17 @@ APP_IDS = {
     "wheat_yellow_rust": ("wheat_yellow_rust", "wheat", "disease"),
 }
 
+# Classes that field-style test photos showed to be unreliable (ml/reports/field-test/README.md). The app shows a
+# "check this result carefully" notice for them. v4: curl virus was found 8-15% of the time and was mostly called
+# healthy, so a "healthy cotton" result cannot be trusted either.
+FIELD_WEAK = {"cotton_leaf_curl_virus", "cotton_healthy"}
+KEEP = ("temperature", "calibration", "outputs", "cropHead")
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--reports", default="ml/reports/model-v4")
     ap.add_argument("--out", default="apps/web/public/models/v1")
-    ap.add_argument("--version", default="0.4.0-experimental")
+    ap.add_argument("--version", default="0.4.1-experimental")
     args = ap.parse_args()
     reports, out = pathlib.Path(args.reports), pathlib.Path(args.out)
 
@@ -52,10 +61,11 @@ def main() -> None:
             "std": cfg["normalization"]["std"],
             "resizeShorterSide": cfg["resize_shorter_side"],
         },
-        # 1.0 = uncalibrated. TODO: temperature scaling needs validation logits (not saved by notebook v4).
+        # 1.0 = uncalibrated, until ml/scripts/calibrate_disease.py writes a fitted value (kept on rebuild).
         "temperature": 1.0,
         "classes": [
-            {"index": i, "id": APP_IDS[n][0], "crop": APP_IDS[n][1], "kind": APP_IDS[n][2]} for i, n in enumerate(names)
+            {"index": i, "id": APP_IDS[n][0], "crop": APP_IDS[n][1], "kind": APP_IDS[n][2], **({"fieldCheck": "weak"} if APP_IDS[n][0] in FIELD_WEAK else {})}
+            for i, n in enumerate(names)
         ],
         "sha256": hashlib.sha256(model_bytes).hexdigest(),
         "metrics": {
@@ -64,7 +74,11 @@ def main() -> None:
             "note": "Public-dataset test split, not field photos. See ml/reports/model-v4/README.md",
         },
     }
-    (out / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
+    old_path = out / "manifest.json"
+    if old_path.exists():
+        previous = json.loads(old_path.read_text(encoding="utf-8"))
+        manifest.update({k: previous[k] for k in KEEP if k in previous})
+    old_path.write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print(f"wrote {out / 'manifest.json'} with {len(names)} classes")
 
 if __name__ == "__main__":

@@ -32,13 +32,19 @@ def main() -> None:
     im = im.crop((left, top, left + inp["width"], top + inp["height"]))
     x = ((np.asarray(im, np.float32) / 255 - mean) / std).transpose(2, 0, 1)[None]
 
-    logits = session.run(None, {"images": x})[0][0] / manifest["temperature"]
+    outs = dict(zip([o.name for o in session.get_outputs()], session.run(None, {"images": x})))
+    logits = outs[(manifest.get("outputs") or {}).get("logits", session.get_outputs()[0].name)][0] / manifest["temperature"]
     classes = manifest["classes"]
     allowed = [c for c in classes if args.crop is None or c["crop"] == args.crop]
     z = np.array([logits[c["index"]] for c in allowed])
     p = np.exp(z - z.max()); p /= p.sum()
     for i in np.argsort(-p)[:3]:
         print(f"{allowed[i]['id']:26} {p[i] * 100:5.1f}%")
+    head = manifest.get("cropHead")
+    if head:  # which crop the photo shows (crop head, see ml/scripts/crop_head.py)
+        z = outs[head["output"]][0] / head["temperature"]
+        q = np.exp(z - z.max()); q /= q.sum()
+        print("crop: " + ", ".join(f"{lab} {v * 100:.1f}%" for lab, v in zip(head["labels"], q)))
 
 if __name__ == "__main__":
     main()
