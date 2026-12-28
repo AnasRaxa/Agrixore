@@ -1,13 +1,12 @@
 import type { CropChoice, Prediction } from '@agrixore/shared';
 import { checkCrop } from './cropCheck';
-import { demoClassify } from './demo';
 import { cropProbabilities, predictionsFor } from './postprocess';
 import type { InferenceResult, ModelManifest, WorkerCall, WorkerRequest, WorkerResponse } from './types';
 
 const BASE = import.meta.env.BASE_URL;
 const MODEL_BASE = `${BASE}models/v1/`;
 
-type Engine = { kind: 'demo' } | { kind: 'onnx'; worker: Worker; manifest: ModelManifest };
+type Engine = { kind: 'onnx'; worker: Worker; manifest: ModelManifest };
 let enginePromise: Promise<Engine> | null = null;
 let nextId = 1;
 const pending = new Map<number, { resolve: (r: WorkerResponse) => void }>();
@@ -38,7 +37,8 @@ function call(worker: Worker, request: WorkerCall, transfer: Transferable[] = []
 
 async function loadEngine(): Promise<Engine> {
   const manifest = await readManifest();
-  if (!manifest) return { kind: 'demo' };
+  // No made-up results: without the model the scan fails and the app asks the farmer to try again.
+  if (!manifest) throw new Error('The disease model could not be loaded');
   const worker = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' });
   worker.onmessage = (event: MessageEvent<WorkerResponse>) => {
     pending.get(event.data.id)?.resolve(event.data);
@@ -64,13 +64,15 @@ function isWeak(manifest: ModelManifest, top: Prediction | undefined): boolean {
 
 /**
  * Classifies a decoded photo on-device. The crop check (when the model has a crop head) may use another crop
- * than the one chosen, see ml/cropCheck.ts. `seed` only matters in demo mode.
+ * than the one chosen, see ml/cropCheck.ts.
  */
-export async function classify(bitmap: ImageBitmap, crop: CropChoice, seed: number): Promise<InferenceResult> {
-  const engine = await getEngine();
-  if (engine.kind === 'demo') {
+export async function classify(bitmap: ImageBitmap, crop: CropChoice): Promise<InferenceResult> {
+  let engine: Engine;
+  try {
+    engine = await getEngine();
+  } catch (error) {
     bitmap.close();
-    return { ...demoClassify(crop, seed), cropCheck: checkCrop(crop, null, null) };
+    throw error;
   }
   const res = await call(engine.worker, { type: 'infer', bitmap }, [bitmap]);
   if (!res.ok || !res.logits) throw new Error(res.ok ? 'No predictions' : res.error);
@@ -93,11 +95,11 @@ export async function classify(bitmap: ImageBitmap, crop: CropChoice, seed: numb
 
 /**
  * Results for another crop from saved logits, without running the model again.
- * Returns null when the saved scan came from a different model version than the installed one.
+ * Returns null when the saved scan came from a different model version than the installed one, or the model cannot load.
  */
 export async function predictionsForCrop(logits: number[], modelVersion: string, crop: CropChoice): Promise<{ predictions: Prediction[]; caution: boolean } | null> {
-  const engine = await getEngine();
-  if (engine.kind !== 'onnx' || engine.manifest.version !== modelVersion) return null;
+  const engine = await getEngine().catch(() => null);
+  if (!engine || engine.manifest.version !== modelVersion) return null;
   const predictions = predictionsFor(logits, engine.manifest, crop);
   return { predictions, caution: isWeak(engine.manifest, predictions[0]) };
 }

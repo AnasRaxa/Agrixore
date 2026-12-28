@@ -43,7 +43,7 @@ export interface ModelManifest {
 }
 
 export interface InferenceResult {
-  engine: 'onnx' | 'demo';
+  engine: 'onnx';
   modelVersion: string;
   experimental?: boolean;
   predictions: Prediction[];
