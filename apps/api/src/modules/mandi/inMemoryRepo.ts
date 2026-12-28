@@ -2,14 +2,14 @@ import { MANUAL_SOURCE } from '@agrixore/shared';
 import type { AdminCommodityDto, AdminMarketDto, AdminPriceDto, CommodityDto, MandiPriceDto, MarketDto } from '@agrixore/shared';
 import type { AdminPriceFilter, CommodityRecord, DeleteResult, MandiAdminRepo, MandiCatalogRepo, ManualPriceRow, MarketRecord } from '../admin/priceRepo';
 import type { MandiData } from './seed';
-import type { MandiRepo, PriceQuery } from './repo';
+import type { MandiImportRepo, MandiRepo, PriceQuery } from './repo';
 
 interface ManualMeta { id: string; updatedBy: string; updatedAt: string }
 const rowKey = (p: Pick<MandiPriceDto, 'commodityId' | 'marketId' | 'marketDate'>) => `${p.commodityId}|${p.marketId}|${p.marketDate}`;
 const byEnglishName = (a: { name: { en: string }; id: string }, b: { name: { en: string }; id: string }) => a.name.en.localeCompare(b.name.en) || a.id.localeCompare(b.id);
 
 /** Used when no database is configured (local development, tests). Same behaviour as the Mongo repo. */
-export class InMemoryMandiRepo implements MandiRepo, MandiAdminRepo, MandiCatalogRepo {
+export class InMemoryMandiRepo implements MandiRepo, MandiAdminRepo, MandiCatalogRepo, MandiImportRepo {
   private commodities: CommodityRecord[];
   private markets: MarketRecord[];
   private prices: MandiPriceDto[];
@@ -18,7 +18,7 @@ export class InMemoryMandiRepo implements MandiRepo, MandiAdminRepo, MandiCatalo
   private seq = 0;
 
   constructor(data: MandiData, private readonly now: () => Date = () => new Date()) {
-    // Copies, so changes never touch the shared sample constants.
+    // Copies, so changes never touch the caller's data.
     this.commodities = data.commodities.map((c) => ({ ...c, active: true }));
     this.markets = data.markets.map((m) => ({ ...m, active: true }));
     this.prices = [...data.prices];
@@ -113,6 +113,22 @@ export class InMemoryMandiRepo implements MandiRepo, MandiAdminRepo, MandiCatalo
 
   private marketDto(m: MarketRecord): AdminMarketDto {
     return { id: m.id, name: m.name, districtId: m.districtId, active: m.active, priceCount: this.prices.filter((p) => p.marketId === m.id).length };
+  }
+
+  // ---- imported prices (from a published source)
+
+  async countBySource(source: string): Promise<number> {
+    return this.prices.filter((p) => p.source === source).length;
+  }
+
+  async insertMissingPrices(rows: MandiPriceDto[]): Promise<number> {
+    let added = 0;
+    for (const row of rows) {
+      if (this.prices.some((p) => rowKey(p) === rowKey(row))) continue;
+      this.prices.push({ ...row });
+      added += 1;
+    }
+    return added;
   }
 
   // ---- write side: manual prices entered by an admin

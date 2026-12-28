@@ -349,7 +349,7 @@ Modular monolith. Each module under `src/modules/<name>/` has: `routes.ts` → `
 
 Paginate list endpoints; return `ETag`/`Cache-Control` where useful.
 
-**Implementation notes (apps/api, built):** request schemas live in each module (`schema.ts`); shared holds DTO types only (keeps zod out of the web bundle). Without `MONGODB_URI` the API uses an in-memory repo (sample data in development, empty in production); with it, `MongoMandiRepo` is used. `MANDI_SEED_SAMPLE` can never be true in production.
+**Implementation notes (apps/api, built):** request schemas live in each module (`schema.ts`); shared holds DTO types only (keeps zod out of the web bundle). Without `MONGODB_URI` the API uses an in-memory repo; with it, `MongoMandiRepo` is used. Either way it starts with the default crops and the bundled AMIS Punjab prices (no made-up data). On Vercel the same app runs as a function (`src/vercel.ts`, see `docs/DEPLOYMENT.md`).
 
 **Implementation notes (admin dashboard and manual mandi prices):** setup, deployment and the endpoint list are in `docs/ADMIN_AND_API.md`. Where it differs from the plan above:
 - Manual prices are written to the same `mandiPrices` store the farmer app reads, with `source: "manual"` and `sample: false`. Each district has one district-wide market, id `<district>-manual`. The stores implement `MandiAdminRepo` (`modules/admin/priceRepo.ts`) next to `MandiRepo`.

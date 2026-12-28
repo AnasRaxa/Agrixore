@@ -3,7 +3,7 @@ import { MANUAL_SOURCE } from '@agrixore/shared';
 import type { AdminCommodityDto, AdminMarketDto, AdminPriceDto, CommodityDto, Lang2, MandiPriceDto, MarketDto } from '@agrixore/shared';
 import { mongoIsReady } from '../../db/connect';
 import type { AdminPriceFilter, CommodityRecord, DeleteResult, MandiAdminRepo, MandiCatalogRepo, ManualPriceRow, MarketRecord } from '../admin/priceRepo';
-import type { MandiRepo, PriceQuery } from './repo';
+import type { MandiImportRepo, MandiRepo, PriceQuery } from './repo';
 
 /** `active` is missing on documents written before crops and mandis could be hidden: missing means shown. */
 interface CommodityDoc { _id: string; name: Lang2; unit: string; active?: boolean }
@@ -86,7 +86,7 @@ const marketDto = (d: MarketDoc, counts: Map<string, number>): AdminMarketDto =>
 const isDuplicateKey = (e: unknown) => typeof e === 'object' && e !== null && (e as { code?: unknown }).code === 11000;
 
 /** MongoDB-backed repo. Same behaviour as InMemoryMandiRepo; the contract tests run against both when TEST_MONGODB_URI is set. */
-export class MongoMandiRepo implements MandiRepo, MandiAdminRepo, MandiCatalogRepo {
+export class MongoMandiRepo implements MandiRepo, MandiAdminRepo, MandiCatalogRepo, MandiImportRepo {
   async listCommodities(): Promise<CommodityDto[]> {
     const docs = await CommodityModel.find(SHOWN).sort({ _id: 1 }).lean<CommodityDoc[]>();
     return docs.map((d) => ({ id: d._id, name: d.name, unit: d.unit }));
@@ -178,6 +178,28 @@ export class MongoMandiRepo implements MandiRepo, MandiAdminRepo, MandiCatalogRe
     if (await PriceModel.exists({ marketId: id })) return 'in_use';
     await MarketModel.deleteOne({ _id: id });
     return 'deleted';
+  }
+
+  // ---- imported prices (from a published source)
+
+  countBySource(source: string): Promise<number> {
+    return PriceModel.countDocuments({ source });
+  }
+
+  async insertMissingPrices(rows: MandiPriceDto[]): Promise<number> {
+    if (rows.length === 0) return 0;
+    const at = new Date();
+    // $setOnInsert only: a row that already exists (for example one an admin saved) is left exactly as it is.
+    const res = await PriceModel.bulkWrite(
+      rows.map((r) => ({
+        updateOne: {
+          filter: { commodityId: r.commodityId, marketId: r.marketId, marketDate: r.marketDate },
+          update: { $setOnInsert: { ...r, currency: 'PKR', ingestedAt: at } },
+          upsert: true,
+        },
+      })),
+    );
+    return res.upsertedCount;
   }
 
   // ---- write side: manual prices entered by an admin

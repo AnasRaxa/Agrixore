@@ -25,3 +25,14 @@ export interface MandiRepo {
   /** True when the data store can answer requests (used by the readiness probe). */
   ping(): Promise<boolean>;
 }
+
+/** Imported prices (from a published source, not typed in by an admin). */
+export interface MandiImportRepo {
+  /** How many stored prices carry this exact source. */
+  countBySource(source: string): Promise<number>;
+  /**
+   * Stores each price whose commodity + market + market date is not stored yet. Existing rows (also ones an
+   * admin saved) are never changed. Returns how many were added.
+   */
+  insertMissingPrices(rows: MandiPriceDto[]): Promise<number>;
+}

@@ -137,7 +137,7 @@ export function SettingsPage() {
       <Group title={t('settings.about')}>
         <div className="space-y-1 text-[0.95rem]">
           <p>{t('app.name')} · {t('settings.version', { version: ltr(APP_VERSION) })}</p>
-          <p>{t('settings.model')}: {model === undefined ? t('common.loading') : model ? t(model.experimental ? 'settings.modelExperimental' : 'settings.modelInstalled', { version: ltr(model.version) }) : t('settings.modelDemo')}</p>
+          <p>{t('settings.model')}: {model === undefined ? t('common.loading') : model ? t(model.experimental && !/experimental/i.test(model.version) ? 'settings.modelExperimental' : 'settings.modelInstalled', { version: ltr(model.version) }) : t('settings.modelDemo')}</p>
           <p>{t('settings.contentVersion', { version: content.version, reviewed: content.reviewed, total: content.total })}</p>
         </div>
         <details className="rounded-2xl border border-line bg-surface">

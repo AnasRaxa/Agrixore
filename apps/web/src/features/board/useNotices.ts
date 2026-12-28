@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { rankNotices, todayInPakistan, type ApiEnvelope, type FarmerArea, type NoticeDto } from '@agrixore/shared';
 import { noticeRepo } from '../../db/notices';
 import { useSettings } from '../../db/settings';
+import { apiBase } from '../../lib/apiBase';
 import { NEAR_DISTRICT_MAX_KM, findPlace, nearestPlace } from '../../lib/locations';
 import { useOnline } from '../../lib/online';
 
@@ -22,17 +23,17 @@ export function useFarmerArea(): FarmerArea {
  */
 export function useNotices(all = false) {
   const online = useOnline();
-  const apiBase = import.meta.env.VITE_API_BASE_URL;
+  const api = apiBase();
   const area = useFarmerArea();
   const cached = useLiveQuery(async () => ({ record: await noticeRepo.get() }), []);
 
   const query = useQuery({
     queryKey: ['notices'],
-    enabled: online && !!apiBase,
+    enabled: online && api !== null,
     staleTime: 15 * 60_000,
     retry: 1,
     queryFn: async ({ signal }) => {
-      const res = await fetch(`${apiBase}/api/v1/notices`, { signal });
+      const res = await fetch(`${api ?? ''}/api/v1/notices`, { signal });
       if (!res.ok) throw new Error(`Notices request failed (${res.status})`);
       await noticeRepo.put(((await res.json()) as ApiEnvelope<NoticeDto[]>).data);
       return true;

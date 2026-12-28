@@ -19,7 +19,7 @@ export async function analyzeAndSave(file: File, crop: CropChoice): Promise<stri
   }
   const image = await resizeToBlob(bitmap, 1024, 0.85);
   const thumbnail = await resizeToBlob(bitmap, 256, 0.8);
-  const result = await classify(bitmap, crop, file.size);
+  const result = await classify(bitmap, crop);
 
   const top = result.predictions[0];
   const check = result.cropCheck;

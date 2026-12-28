@@ -208,14 +208,11 @@
   },
   "mandi": {
     "title": "Mandi prices",
-    "sampleTitle": "Sample data",
-    "sampleBody": "These are example numbers to preview the screen. They are not real prices.",
     "unit": "Prices in rupees (PKR)",
     "modal": "Typical",
     "min": "Low",
     "max": "High",
     "marketDate": "Market date {{date}}",
-    "sample": "Sample",
     "allDistricts": "All districts",
     "district": "District",
     "setAlert": "Set price alert",
@@ -237,14 +234,16 @@
       "potato": "Potato",
       "tomato": "Tomato"
     },
-    "sampleSomeBody": "Cards marked Sample show example numbers, not real prices. Real prices are shown where we have them.",
     "nearestFirst": "Mandis nearest to you are shown first.",
     "units": {
       "40kg": "PKR per 40 kg",
       "kg": "PKR per kg",
       "100kg": "PKR per 100 kg",
       "dozen": "PKR per dozen"
-    }
+    },
+    "noData": "No mandi prices yet. They will show here as soon as rates are published.",
+    "loading": "Loading prices…",
+    "source": "Source:"
   },
   "settings": {
     "title": "Settings",
@@ -273,7 +272,7 @@
     "about": "About",
     "version": "Version {{version}}",
     "model": "Disease model",
-    "modelDemo": "Not installed (demo mode)",
+    "modelDemo": "Not available on this phone yet",
     "modelInstalled": "Version {{version}}",
     "weatherCredit": "Weather data: Open-Meteo.com",
     "disclaimer": "Agrixore gives advisory information only. It does not replace an agriculture expert.",
@@ -292,7 +291,7 @@
     },
     "contentVersion": "Advice content version {{version}} ({{reviewed}} of {{total}} topics reviewed by an expert)",
     "sources": "Data sources",
-    "pricesCredit": "Mandi prices: entered by the Agrixore team. Cards marked Sample are example numbers.",
+    "pricesCredit": "Mandi prices: AMIS Punjab (Agriculture Marketing Information Service, Government of Punjab), and prices entered by the Agrixore team.",
     "modelDataCredit": "The disease model was trained on these public photo collections:",
     "licenses": "Open-source licenses",
     "licensesIntro": "Agrixore is built with these open-source libraries and fonts. Thank you to their authors."

@@ -46,7 +46,7 @@ export function MarketPage() {
         <input id="market-search" type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t('market.search')} className={`${inputClass} ps-10`} />
       </div>
 
-      <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1" role="group" aria-label={t('market.categoryLabel')}>
+      <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pb-1" role="group" aria-label={t('market.categoryLabel')}>
         <Chip selected={category === null} onClick={() => setCategory(null)}>{t('market.allCategories')}</Chip>
         {AD_CATEGORIES.map((c) => <Chip key={c} selected={category === c} onClick={() => setCategory(c)}>{t(`market.category.${c}`)}</Chip>)}
       </div>

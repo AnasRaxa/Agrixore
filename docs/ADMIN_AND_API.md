@@ -9,7 +9,7 @@ Admin dashboard --(sign in, set prices)--> API (+ MongoDB) <--(read prices)-- Fa
 
 The API also serves the built dashboard at `/admin/`, so there is **one deployment** and the sign-in cookie never leaves your own site.
 
-Manual prices are stored like any other price (`source: "manual"`, `sample: false`), for one district-wide market per district (market id `<district>-manual`). The made-up development rows keep `sample: true` and are never mixed up with them.
+Manual prices are stored like any other price (`source: "manual"`, `sample: false`). The API also ships real AMIS Punjab prices (`source: "AMIS Punjab (via saabkuch.pk)"`, see `apps/api/src/modules/mandi/bundled.ts`), added once when it starts. They are not edited in the dashboard; a manual price for the same crop, mandi and date replaces one. There is no made-up price data anywhere in the app.
 
 ## Run it on your computer (no database needed)
 
@@ -47,24 +47,9 @@ There is no public sign-up, and `ADMIN_DEV_*` is refused when a database or prod
 
 ## Deploy
 
-1. **Database:** create a free MongoDB Atlas cluster and a database user, allow network access from your API host, and copy the connection string.
-2. **API (and dashboard) on a Node host** such as Render or Railway:
-   - Build command: `pnpm install --frozen-lockfile && pnpm --filter @agrixore/admin build && pnpm --filter @agrixore/api build`
-   - Start command: `pnpm --filter @agrixore/api start`
-   - Health check path: `/api/v1/health/ready`
-   - Environment variables:
+The API and the dashboard are deployed with the farmer app, on the same Vercel project: the API runs as a function at `/api/*` and the dashboard is served at `/admin/`. Settings (`MONGODB_URI`, `JWT_SECRET`, `CORS_ORIGINS`), Atlas network access and the first admin account: see [`DEPLOYMENT.md`](DEPLOYMENT.md).
 
-   | Variable | Value |
-   |---|---|
-   | `NODE_ENV` | `production` (makes the sign-in cookie `Secure`) |
-   | `MONGODB_URI` | your Atlas connection string |
-   | `JWT_SECRET` | 32+ random characters: `node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"`. Without it the dashboard stays off |
-   | `CORS_ORIGINS` | the farmer app's address, e.g. `https://agrixore.vercel.app` (comma-separated for several, no trailing slash) |
-
-   Free tiers often put an idle service to sleep, so the first request can be slow. Check your host's terms. The farmer app keeps working from its cache meanwhile.
-3. **First admin:** on your computer, put the Atlas string in `apps/api/.env` and run `pnpm --filter @agrixore/api admin:create`. Then sign in at `https://<your-api-host>/admin/`.
-4. **First check on the real database:** run `curl https://<your-api-host>/api/v1/mandi/prices/latest` after saving one price. It must return that price. (This query uses MongoDB's `$group` with `$first`. The stand-in database used for development here does not implement `$first`, so this one query has not been run on a real MongoDB yet. If it errors, tell the developer.)
-5. **Farmer app on Vercel:** add `VITE_API_BASE_URL` = `https://<your-api-host>` (Production and Preview) and redeploy. Preview deployments get their own web addresses; add the ones you test to `CORS_ORIGINS`.
+The API can still run as a long-lived Node server elsewhere (`pnpm --filter @agrixore/api build && pnpm --filter @agrixore/api start`, health check `/api/v1/health/ready`); it then serves the built dashboard itself.
 
 ## Security design
 
@@ -100,7 +85,7 @@ The second form **empties the price collection** of that database, so use a thro
 
 ## Troubleshooting
 
-- *`/admin/` shows 404:* the dashboard is off (no `JWT_SECRET`) or has not been built (`pnpm --filter @agrixore/admin build`).
+- *Dashboard cannot sign in:* `JWT_SECRET` is not set (the API answers 404 for `/api/v1/admin`), or no admin account exists yet (`admin:create`). Locally, `/admin/` on port 4000 shows 404 until the dashboard is built (`pnpm --filter @agrixore/admin build`).
 - *The API will not start:* it validates its settings on startup and prints which one is wrong.
-- *Farmer app shows no prices:* nothing is published yet, `VITE_API_BASE_URL` is not set, or the farmer app's address is missing from `CORS_ORIGINS`.
+- *Farmer app shows no prices:* the API is not set up yet (`/api/v1/health/ready` answers 503), or, in local development, `VITE_API_BASE_URL` is not set.
 - *Cannot sign in after many wrong passwords:* wait 15 minutes.

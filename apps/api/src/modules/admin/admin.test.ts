@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import request from 'supertest';
 import { describe, expect, it } from 'vitest';
 import { ADMIN_EMAIL, ADMIN_PASSWORD, LAHORE, MULTAN, TODAY, buildAdminApp, price, signedInAgent } from '../../test/adminHelpers';
-import { sampleData } from '../mandi/seed';
+import { fixtureData } from '../../test/fixtures';
 
 describe('admin sign-in', () => {
   it('signs in and sets a protected session cookie', async () => {
@@ -245,8 +245,8 @@ describe('what farmers see (the existing public endpoints)', () => {
     expect((await request(app).get('/api/v1/mandi/prices/latest')).body.data).toEqual([]);
   });
   it('shows the real price instead of the sample one, keeps other sample rows flagged, and never edits the shared sample data', async () => {
-    const before = sampleData.prices.length;
-    const { app } = await buildAdminApp({ data: sampleData });
+    const before = fixtureData.prices.length;
+    const { app } = await buildAdminApp({ data: fixtureData });
     const agent = await signedInAgent(app);
     await agent.put('/api/v1/admin/prices').send({ prices: [price()] });
     const rows = (await request(app).get('/api/v1/mandi/prices/latest?commodity=wheat&district=lahore')).body.data as Array<{ sample: boolean; source: string }>;
@@ -254,7 +254,7 @@ describe('what farmers see (the existing public endpoints)', () => {
     const elsewhere = (await request(app).get('/api/v1/mandi/prices/latest?commodity=wheat&district=multan')).body.data as Array<{ sample: boolean }>;
     expect(elsewhere.length).toBeGreaterThan(0);
     expect(elsewhere.every((r) => r.sample)).toBe(true);
-    expect(sampleData.prices).toHaveLength(before);
+    expect(fixtureData.prices).toHaveLength(before);
     expect((await agent.get('/api/v1/admin/prices')).body.meta.total).toBe(1); // sample rows are not manageable here
   });
   it('is readable from the allowed farmer-app origin only', async () => {

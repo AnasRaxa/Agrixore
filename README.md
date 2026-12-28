@@ -29,7 +29,7 @@ cp apps/api/.env.example apps/api/.env          # then adjust if needed
 echo "VITE_API_BASE_URL=http://localhost:4000" > apps/web/.env.local
 pnpm dev
 ```
-Without `VITE_API_BASE_URL` the mandi screen shows its own clearly labelled sample data.
+Without `VITE_API_BASE_URL` (development only) the app has no server: the mandi screen says that no prices are available yet. Production builds call the API on their own address (`/api`).
 
 ## Admin dashboard (manual mandi prices)
 

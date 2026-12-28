@@ -4,7 +4,7 @@ Node.js + Express 5 + TypeScript modular monolith (see `ARCHITECTURE.md` section
 
 ```bash
 cp .env.example .env     # optional; defaults work for local development
-pnpm dev                 # http://localhost:4000  (in-memory sample data, no database needed)
+pnpm dev                 # http://localhost:4000  (in-memory data, no database needed)
 pnpm test && pnpm build && pnpm start
 ```
 
@@ -17,4 +17,4 @@ pnpm test && pnpm build && pnpm start
 
 **Data:** no `MONGODB_URI` means in-memory data. In development that is made-up **sample** data (every row has `sample: true`). In production it is empty and a database is required. Real prices need a verified source (PRODUCT.md F-MD-05).
 **Admin:** `pnpm --filter @agrixore/api admin:create` creates an admin account (needs `MONGODB_URI`). For a quick local try without a database, set `JWT_SECRET` and `ADMIN_DEV_EMAIL` / `ADMIN_DEV_PASSWORD` in `.env`.
-**MongoDB:** `MongoMandiRepo` mirrors the in-memory repo. Its manual-price (admin) methods are tested against a MongoDB-compatible database (`TEST_MONGODB_URI`); the `latestPrices` aggregation (`$group` + `$first`) has not been run on a real MongoDB yet, so check `/prices/latest` on first deployment. Try it with `MONGODB_URI=... pnpm seed:sample` (refuses to run in production).
+**MongoDB:** `MongoMandiRepo` mirrors the in-memory repo. Its manual-price (admin) methods are tested against a MongoDB-compatible database (`TEST_MONGODB_URI`); the `latestPrices` aggregation (`$group` + `$first`) was checked against MongoDB 8.2 on 2026-12-29. With no data, the API starts with the default crops and the bundled AMIS Punjab prices (`src/modules/mandi/bundled.ts`).

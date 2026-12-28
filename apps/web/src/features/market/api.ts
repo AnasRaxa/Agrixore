@@ -1,4 +1,5 @@
 import { accountRepo } from '../../db/market';
+import { apiBase } from '../../lib/apiBase';
 
 export interface FieldProblem { path: string; message: string }
 
@@ -13,14 +14,12 @@ export class MarketError extends Error {
   }
 }
 
-const base = (): string | undefined => import.meta.env.VITE_API_BASE_URL;
-
-export const photoUrl = (id: string): string => `${base() ?? ''}/api/v1/market/photos/${encodeURIComponent(id)}`;
+export const photoUrl = (id: string): string => `${apiBase() ?? ''}/api/v1/market/photos/${encodeURIComponent(id)}`;
 
 /** Calls /api/v1/market and returns the `data` of the reply. */
 export async function marketCall<T>(method: string, path: string, opts: { token?: string; body?: unknown; signal?: AbortSignal } = {}): Promise<T> {
-  const api = base();
-  if (!api) throw new MarketError(0, 'NO_SERVER');
+  const api = apiBase();
+  if (api === null) throw new MarketError(0, 'NO_SERVER');
   let res: Response;
   try {
     res = await fetch(`${api}/api/v1/market${path}`, {

@@ -9,7 +9,8 @@ declare let self: ServiceWorkerGlobalScope;
 // API data is deliberately NOT cached here: it lives in IndexedDB with explicit "last updated" times.
 cleanupOutdatedCaches();
 precacheAndRoute(self.__WB_MANIFEST);
-registerRoute(new NavigationRoute(createHandlerBoundToURL('/index.html')));
+// The admin dashboard (/admin/) and the API (/api/) are served by the same site: never answer them with the farmer app.
+registerRoute(new NavigationRoute(createHandlerBoundToURL('/index.html'), { denylist: [/^\/admin(\/|$)/, /^\/api(\/|$)/] }));
 
 self.addEventListener('message', (event) => {
   if (event.data && event.data.type === 'SKIP_WAITING') void self.skipWaiting();
