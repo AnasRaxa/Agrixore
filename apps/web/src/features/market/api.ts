@@ -16,13 +16,16 @@ export class MarketError extends Error {
 
 export const photoUrl = (id: string): string => `${apiBase() ?? ''}/api/v1/market/photos/${encodeURIComponent(id)}`;
 
-/** Calls /api/v1/market and returns the `data` of the reply. */
-export async function marketCall<T>(method: string, path: string, opts: { token?: string; body?: unknown; signal?: AbortSignal } = {}): Promise<T> {
+/** The farmer-facing API modules that take a farmer sign-in. */
+export type FarmerModule = 'market' | 'community';
+
+/** Calls /api/v1/<module> and returns the `data` of the reply. */
+export async function farmerCall<T>(module: FarmerModule, method: string, path: string, opts: { token?: string; body?: unknown; signal?: AbortSignal } = {}): Promise<T> {
   const api = apiBase();
   if (api === null) throw new MarketError(0, 'NO_SERVER');
   let res: Response;
   try {
-    res = await fetch(`${api}/api/v1/market${path}`, {
+    res = await fetch(`${api}/api/v1/${module}${path}`, {
       method,
       signal: opts.signal,
       headers: { ...(opts.body !== undefined ? { 'Content-Type': 'application/json' } : {}), ...(opts.token ? { Authorization: `Bearer ${opts.token}` } : {}) },
@@ -38,17 +41,23 @@ export async function marketCall<T>(method: string, path: string, opts: { token?
   return body.data as T;
 }
 
+/** Calls /api/v1/market and returns the `data` of the reply. */
+export const marketCall = <T>(method: string, path: string, opts: { token?: string; body?: unknown; signal?: AbortSignal } = {}): Promise<T> => farmerCall<T>('market', method, path, opts);
+
 /** A call as the signed-in farmer. An expired or ended sign-in is forgotten, so the app asks to sign in again. */
-export async function sellerCall<T>(method: string, path: string, body?: unknown): Promise<T> {
+export async function signedInCall<T>(module: FarmerModule, method: string, path: string, body?: unknown): Promise<T> {
   const rec = await accountRepo.get();
   if (!rec) throw new MarketError(401, 'UNAUTHORIZED');
   try {
-    return await marketCall<T>(method, path, { token: rec.token, body });
+    return await farmerCall<T>(module, method, path, { token: rec.token, body });
   } catch (e) {
     if (e instanceof MarketError && e.status === 401 && e.code === 'UNAUTHORIZED') await accountRepo.clear();
     throw e;
   }
 }
+
+/** A marketplace call as the signed-in farmer. */
+export const sellerCall = <T>(method: string, path: string, body?: unknown): Promise<T> => signedInCall<T>('market', method, path, body);
 
 /** The i18n key for a failed request. */
 export function errorKey(e: unknown): string {

@@ -1,6 +1,6 @@
 # Agrixore
 
-Offline-first PWA for farmers in Pakistan: on-device crop disease detection (corn, wheat, cotton), weather with irrigation advice, mandi prices, the Kisan Board (local farm news) and the Kisan Market (buy, sell or rent farm inputs), in Urdu (RTL) and English.
+Offline-first PWA for farmers in Pakistan: on-device crop disease detection (corn, wheat, cotton), weather with irrigation advice, mandi prices, the Kisan Board (local farm news), the Kisan Market (buy, sell or rent farm inputs) and the Kisan Community (farmers share posts and photos from their fields), in Urdu (RTL) and English.
 
 **Read first:** [`PRODUCT.md`](PRODUCT.md) (what), [`ARCHITECTURE.md`](ARCHITECTURE.md) (how), [`CLAUDE.md`](CLAUDE.md) (rules for AI tools).
 
@@ -9,8 +9,8 @@ Offline-first PWA for farmers in Pakistan: on-device crop disease detection (cor
 | Area | State |
 |---|---|
 | `apps/web` | Phase 1 frontend built. Disease detection uses the **experimental** v4 model (public-dataset accuracy only; see `ml/reports/model-v4/README.md`) |
-| `apps/api` | Health, mandi, Kisan Board and marketplace endpoints, admin sign-in, manual price entry, ad approval |
-| `apps/admin` | Admin dashboard: mandis, crops and prices, Kisan Board notices, marketplace ad approval and farmer accounts |
+| `apps/api` | Health, mandi, Kisan Board, marketplace and community endpoints, admin sign-in, manual price entry, ad approval, post moderation |
+| `apps/admin` | Admin dashboard: mandis, crops and prices, Kisan Board notices, marketplace ad approval, community moderation and farmer accounts |
 | `ml/` | v4 notebook, reports and manifest tooling. v5 (not_a_leaf class, calibration, field test set) not started |
 | `content/` | Draft entries for all 13 model classes (English + Urdu), **not expert-reviewed** |
 
@@ -34,6 +34,18 @@ Without `VITE_API_BASE_URL` (development only) the app has no server: the mandi 
 ## Admin dashboard (manual mandi prices)
 
 An operator signs in at `/admin/` on the API and types in mandi prices; farmers see them in the app. Setup, deployment and security notes: [`docs/ADMIN_AND_API.md`](docs/ADMIN_AND_API.md).
+
+## Kisan Community
+
+Farmers share short posts (text and up to three photos) about their fields: a topic (my field, pest or disease, weather,
+harvest, question, tip), an optional crop and their district. Others like and comment. It uses the same phone + password
+account as the marketplace; reading needs no account.
+
+- Posts appear at once (no approval). Any signed-in farmer can report a post; with 3 reports from different farmers it is
+  hidden until the admin keeps or deletes it (admin dashboard > Community). Blocked farmers' posts and comments are hidden.
+- Photos are shrunk and stripped of EXIF/GPS on the phone and again on the server. The phone number is never shown.
+- The feed and opened posts are saved on the phone, so they can be read offline. Posting, liking and commenting need a connection.
+- Deleting the account deletes the farmer's posts, photos and comments.
 
 ## Future work
 

@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { LayoutDashboard, LogOut, MapPin, Megaphone, ShoppingBasket, Sprout, Store, Users, Wheat } from 'lucide-react';
+import { LayoutDashboard, LogOut, MapPin, Megaphone, MessagesSquare, ShoppingBasket, Sprout, Store, Users, Wheat } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { NavLink } from 'react-router-dom';
 import type { AdminProfile } from '@agrixore/shared';
@@ -28,13 +28,14 @@ export function Layout({ admin, children }: { admin: AdminProfile; children: Rea
             <span className="grid size-8 place-items-center rounded-lg bg-canopy text-white"><Sprout aria-hidden="true" className="size-5" /></span>
             Agrixore Admin
           </span>
-          <nav aria-label="Main" className="order-3 flex w-full flex-wrap gap-1 sm:order-none sm:w-auto">
+          <nav aria-label="Main" className="order-3 flex w-full flex-wrap gap-1">
             <NavLink to="/" end className={link}><LayoutDashboard aria-hidden="true" className="size-4" />Dashboard</NavLink>
             <NavLink to="/prices" className={link}><Store aria-hidden="true" className="size-4" />Mandi prices</NavLink>
             <NavLink to="/mandis" className={link}><MapPin aria-hidden="true" className="size-4" />Mandis</NavLink>
             <NavLink to="/crops" className={link}><Wheat aria-hidden="true" className="size-4" />Crops</NavLink>
             <NavLink to="/notices" className={link}><Megaphone aria-hidden="true" className="size-4" />Kisan Board</NavLink>
             <NavLink to="/marketplace" className={link}><ShoppingBasket aria-hidden="true" className="size-4" />Marketplace</NavLink>
+            <NavLink to="/community" className={link}><MessagesSquare aria-hidden="true" className="size-4" />Community</NavLink>
             <NavLink to="/farmers" className={link}><Users aria-hidden="true" className="size-4" />Farmers</NavLink>
           </nav>
           <div className="ms-auto flex items-center gap-2">

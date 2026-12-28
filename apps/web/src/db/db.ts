@@ -1,5 +1,5 @@
 import Dexie, { type EntityTable } from 'dexie';
-import type { AdContactDto, AdDto, CommodityDto, CropChoice, FarmerAccountDto, MarketDto, MyAdDto, NoticeDto, Prediction, ScanState } from '@agrixore/shared';
+import type { AdContactDto, AdDto, CommodityDto, CropChoice, FarmerAccountDto, MarketDto, MyAdDto, NoticeDto, PostDetailDto, PostDto, Prediction, ScanState } from '@agrixore/shared';
 import type { Forecast } from '../features/weather/types';
 import type { PriceRow } from '../features/mandi/types';
 import type { CropCheck } from '../ml/cropCheck';
@@ -65,6 +65,17 @@ export interface MarketCacheRecord {
   fetchedAt: number;
 }
 
+/**
+ * Kisan Community posts as last downloaded, so they can be read offline. Keys: 'feed' (newest posts), and
+ * 'post:<id>' (one post with its comments, as last opened).
+ */
+export interface CommunityCacheRecord {
+  key: string;
+  posts?: PostDto[];
+  detail?: PostDetailDto;
+  fetchedAt: number;
+}
+
 export interface PriceTarget {
   id: string;
   commodityId: string;
@@ -83,6 +94,7 @@ class AgrixoreDB extends Dexie {
   noticeCache!: EntityTable<NoticeCacheRecord, 'key'>;
   account!: EntityTable<AccountRecord, 'key'>;
   marketCache!: EntityTable<MarketCacheRecord, 'key'>;
+  communityCache!: EntityTable<CommunityCacheRecord, 'key'>;
 
   constructor() {
     super('agrixore');
@@ -98,6 +110,8 @@ class AgrixoreDB extends Dexie {
     this.version(2).stores({ noticeCache: 'key' });
     // v3: marketplace sign-in and cached ads. New tables only, so existing data needs no migration.
     this.version(3).stores({ account: 'key', marketCache: 'key' });
+    // v4: Kisan Community posts. A new table only, so existing data needs no migration.
+    this.version(4).stores({ communityCache: 'key' });
   }
 }
 

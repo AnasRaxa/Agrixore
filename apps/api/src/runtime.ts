@@ -14,6 +14,9 @@ import { InMemoryMandiRepo } from './modules/mandi/inMemoryRepo';
 import { MongoMandiRepo } from './modules/mandi/mongoRepo';
 import type { MandiImportRepo, MandiRepo } from './modules/mandi/repo';
 import { emptyData } from './modules/mandi/seed';
+import { InMemoryCommunityRepo } from './modules/community/inMemoryRepo';
+import { MongoCommunityRepo } from './modules/community/mongoRepo';
+import type { CommunityRepo } from './modules/community/repo';
 import { InMemoryMarketRepo } from './modules/market/inMemoryRepo';
 import { MongoMarketRepo } from './modules/market/mongoRepo';
 import type { MarketRepo } from './modules/market/repo';
@@ -31,11 +34,13 @@ export async function createRuntime(config: Config, logger: Logger): Promise<Exp
   let adminUsers: AdminUserRepo;
   let noticeRepo: NoticeRepo;
   let marketRepo: MarketRepo;
+  let communityRepo: CommunityRepo;
   if (config.mongoUri) {
     await connectMongo(config.mongoUri);
     mandiRepo = new MongoMandiRepo();
     noticeRepo = new MongoNoticeRepo();
     marketRepo = new MongoMarketRepo();
+    communityRepo = new MongoCommunityRepo();
     adminUsers = new MongoAdminUserRepo();
     await ensureIndexes();
     logger.info('Connected to MongoDB');
@@ -43,6 +48,7 @@ export async function createRuntime(config: Config, logger: Logger): Promise<Exp
     mandiRepo = new InMemoryMandiRepo(emptyData);
     noticeRepo = new InMemoryNoticeRepo();
     marketRepo = new InMemoryMarketRepo();
+    communityRepo = new InMemoryCommunityRepo();
     const memoryUsers = new InMemoryAdminUserRepo();
     if (config.devAdmin) await memoryUsers.create({ email: config.devAdmin.email, passwordHash: await hashPassword(config.devAdmin.password) });
     adminUsers = memoryUsers;
@@ -57,7 +63,7 @@ export async function createRuntime(config: Config, logger: Logger): Promise<Exp
 
   const admin = config.jwtSecret ? { users: adminUsers, prices: mandiRepo } : undefined;
   if (admin) logger.info('Admin API enabled');
-  else logger.warn('Admin dashboard and marketplace are off: set JWT_SECRET (32+ characters) to turn them on');
+  else logger.warn('Admin dashboard, marketplace and community are off: set JWT_SECRET (32+ characters) to turn them on');
 
-  return createApp({ config, logger, mandiRepo, noticeRepo, marketRepo, admin });
+  return createApp({ config, logger, mandiRepo, noticeRepo, marketRepo, communityRepo, admin });
 }

@@ -51,6 +51,8 @@ export interface MarketOptions {
 export class MarketService {
   private readonly now: () => Date;
   private readonly cost?: { N: number; r: number; p: number };
+  /** Other modules (the Kisan Community) that keep content written by a farmer. */
+  private readonly accountHooks: Array<(farmerId: string) => Promise<void>> = [];
 
   constructor(
     private readonly repo: MarketRepo,
@@ -59,6 +61,11 @@ export class MarketService {
   ) {
     this.now = opts.now ?? (() => new Date());
     this.cost = opts.passwordCost;
+  }
+
+  /** Runs `fn` when a farmer deletes their account, before the account itself is removed. */
+  onAccountDeleted(fn: (farmerId: string) => Promise<void>): void {
+    this.accountHooks.push(fn);
   }
 
   // ---------------------------------------------------------------- accounts
@@ -105,6 +112,7 @@ export class MarketService {
   async deleteAccount(f: FarmerRecord, password: string): Promise<void> {
     if (!(await verifyPassword(password, f.passwordHash))) throw new AppError(401, 'INVALID_CREDENTIALS', 'The password is not correct.');
     for (const ad of await this.repo.listAds({ sellerId: f.id })) await this.removeAd(ad);
+    for (const hook of this.accountHooks) await hook(f.id);
     await this.repo.deleteFarmer(f.id);
   }
 

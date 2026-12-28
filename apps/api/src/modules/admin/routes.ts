@@ -10,12 +10,14 @@ import { noticeIdParams, noticeInputSchema, noticeListQuery } from '../notices/s
 import type { NoticeService } from '../notices/service';
 import { adIdParams, adminAdsQuery, blockSchema, farmerIdParams, rejectSchema } from '../market/schema';
 import type { MarketService } from '../market/service';
+import { adminPostsQuery, hideSchema, postIdParams } from '../community/schema';
+import type { CommunityService } from '../community/service';
 import { adminPricesQuery, catalogIdParams, commodityInputSchema, idParams, loginSchema, marketInputSchema, priceBatchSchema } from './schema';
 
-interface Deps { config: Config; auth: AuthService; prices: AdminPriceService; catalog: CatalogService; notices: NoticeService; market: MarketService; loginLimiter: RequestHandler }
+interface Deps { config: Config; auth: AuthService; prices: AdminPriceService; catalog: CatalogService; notices: NoticeService; market: MarketService; community: CommunityService; loginLimiter: RequestHandler }
 
 /** /api/v1/admin: sign-in, crops, mandis and prices for the dashboard. Input is parsed with zod; failures reach the shared error handler. */
-export function adminRouter({ config, auth, prices, catalog, notices, market, loginLimiter }: Deps): Router {
+export function adminRouter({ config, auth, prices, catalog, notices, market, community, loginLimiter }: Deps): Router {
   const router = Router();
   router.use(noStore, sameSiteGuard);
 
@@ -170,6 +172,22 @@ export function adminRouter({ config, auth, prices, catalog, notices, market, lo
   // Gives a farmer who forgot their password a new one. The admin first calls the account's number to check it is them.
   router.post('/market/farmers/:id/reset-password', guard, async (req, res) => {
     ok(res, await market.resetPassword(farmerIdParams.parse(req.params).id));
+  });
+
+  // ---- Kisan Community: reported posts are hidden after a few reports until the admin decides
+  router.get('/community/posts', guard, async (req, res) => {
+    const items = await community.adminPosts(adminPostsQuery.parse(req.query).view);
+    ok(res, items, { total: items.length });
+  });
+
+  router.post('/community/posts/:id/hide', guard, async (req, res) => {
+    await community.setHidden(postIdParams.parse(req.params).id, hideSchema.parse(req.body).hidden);
+    ok(res, { ok: true });
+  });
+
+  router.delete('/community/posts/:id', guard, async (req, res) => {
+    await community.adminDelete(postIdParams.parse(req.params).id);
+    ok(res, { ok: true });
   });
 
   return router;

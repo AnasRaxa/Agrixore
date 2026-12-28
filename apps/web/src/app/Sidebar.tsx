@@ -5,7 +5,7 @@ import { Logo } from '../components/Logo';
 import { useSettings } from '../db/settings';
 import { cn } from '../lib/cn';
 import { useOnline } from '../lib/online';
-import { NAV_ITEMS } from './navItems';
+import { MORE_NAV_ITEMS, NAV_ITEMS } from './navItems';
 
 const linkClass = ({ isActive }: { isActive: boolean }) =>
   cn(
@@ -29,7 +29,7 @@ export function Sidebar() {
 
       <nav aria-label="Main">
         <ul className="space-y-1">
-          {NAV_ITEMS.map(({ to, key, Icon, end }) => (
+          {[...NAV_ITEMS, ...MORE_NAV_ITEMS].map(({ to, key, Icon, end }) => (
             <li key={key}>
               <NavLink to={to} end={end} className={linkClass}>
                 <Icon aria-hidden="true" className="size-6" />
