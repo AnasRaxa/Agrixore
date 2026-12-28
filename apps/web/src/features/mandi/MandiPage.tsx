@@ -23,11 +23,13 @@ export function MandiPage() {
   const targets = useMemo(() => liveTargets ?? [], [liveTargets]);
   const myCrops = useSettings((s) => s.crops);
   const [picked, setPicked] = useState<string | null>(null);
-  // Only crops that have a price today get a chip (all crops while nothing is saved yet).
+  // Only crops that have a price get a chip (all crops while nothing is saved yet), the farmer's own crops first.
   const crops = useMemo(() => {
     const priced = new Set(rows.map((r) => r.commodityId));
-    return rows.length > 0 ? commodities.filter((c) => priced.has(c.id)) : commodities;
-  }, [rows, commodities]);
+    const list = rows.length > 0 ? commodities.filter((c) => priced.has(c.id)) : commodities;
+    const mine = (id: string) => (myCrops.some((m) => m === id) ? 0 : 1);
+    return [...list].sort((a, b) => mine(a.id) - mine(b.id));
+  }, [rows, commodities, myCrops]);
   // The picked crop; else the first crop the farmer grows; else the first one (also when the admin has since hidden the picked crop).
   const has = (id: string | null | undefined): id is string => !!id && crops.some((c) => c.id === id);
   const commodity = has(picked) ? picked : (myCrops.find(has) ?? crops[0]?.id ?? '');
@@ -82,7 +84,7 @@ export function MandiPage() {
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[18rem_minmax(0,1fr)] lg:grid-rows-[auto_1fr] lg:items-start lg:gap-x-10 lg:gap-y-8">
       <div className="min-w-0 space-y-4 lg:col-start-1 lg:row-start-1">
-      <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 lg:mx-0 lg:flex-wrap lg:overflow-visible lg:px-0">
+      <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 lg:mx-0 lg:flex-wrap lg:overflow-visible lg:px-0">
         {crops.map((c) => <Chip key={c.id} selected={commodity === c.id} onClick={() => setPicked(c.id)}>{c.name[lang]}</Chip>)}
       </div>
 
@@ -110,7 +112,7 @@ export function MandiPage() {
                 <p className="break-words font-semibold text-canopy">{marketName(r.marketId) ?? districtName(r.districtId)}</p>
                 {marketName(r.marketId) && <p className="text-sm text-muted">{districtName(r.districtId)}</p>}
                 {r.marketDate && <p className="text-sm text-muted">{t('mandi.marketDate', { date: formatDate(r.marketDate, lang) })}</p>}
-                {r.source && r.source !== MANUAL_SOURCE && <p className="mt-1 text-xs text-muted">{t('mandi.source', { source: r.source })}</p>}
+                {r.source && r.source !== MANUAL_SOURCE && <p className="mt-1 text-xs text-muted">{t('mandi.source')} <bdi>{r.source}</bdi></p>}
               </div>
               <div className="shrink-0 text-end">
                 <p className="text-2xl font-bold tabular-nums text-leaf">{formatNumber(r.modal, lang)}</p>

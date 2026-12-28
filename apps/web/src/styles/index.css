@@ -91,3 +91,9 @@ html[lang='ur'] body {
 
 details > summary { list-style: none; }
 details > summary::-webkit-details-marker { display: none; }
+
+/* Chip rows scroll sideways by swipe; no scrollbar track under them. */
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar { display: none; }
+}

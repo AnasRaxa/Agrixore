@@ -243,7 +243,7 @@
     },
     "noData": "No mandi prices yet. They will show here as soon as rates are published.",
     "loading": "Loading prices…",
-    "source": "Source: {{source}}"
+    "source": "Source:"
   },
   "settings": {
     "title": "Settings",
@@ -272,7 +272,7 @@
     "about": "About",
     "version": "Version {{version}}",
     "model": "Disease model",
-    "modelDemo": "Not installed (demo mode)",
+    "modelDemo": "Not available on this phone yet",
     "modelInstalled": "Version {{version}}",
     "weatherCredit": "Weather data: Open-Meteo.com",
     "disclaimer": "Agrixore gives advisory information only. It does not replace an agriculture expert.",
@@ -291,7 +291,7 @@
     },
     "contentVersion": "Advice content version {{version}} ({{reviewed}} of {{total}} topics reviewed by an expert)",
     "sources": "Data sources",
-    "pricesCredit": "Mandi prices: entered by the Agrixore team. Cards marked Sample are example numbers.",
+    "pricesCredit": "Mandi prices: AMIS Punjab (Agriculture Marketing Information Service, Government of Punjab), and prices entered by the Agrixore team.",
     "modelDataCredit": "The disease model was trained on these public photo collections:",
     "licenses": "Open-source licenses",
     "licensesIntro": "Agrixore is built with these open-source libraries and fonts. Thank you to their authors."

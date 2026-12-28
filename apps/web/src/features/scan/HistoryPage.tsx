@@ -23,7 +23,7 @@ export function HistoryPage() {
     <section className="space-y-4 pt-2">
       <h1 className="text-2xl font-bold text-canopy lg:text-3xl">{t('history.title')}</h1>
 
-      <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
+      <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
         <Chip selected={filter === 'all'} onClick={() => setFilter('all')}>{t('history.all')}</Chip>
         {CROPS.map((c) => <Chip key={c} selected={filter === c} onClick={() => setFilter(c)}>{t(`crops.${c}`)}</Chip>)}
       </div>
