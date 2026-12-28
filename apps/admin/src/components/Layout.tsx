@@ -28,7 +28,7 @@ export function Layout({ admin, children }: { admin: AdminProfile; children: Rea
             <span className="grid size-8 place-items-center rounded-lg bg-canopy text-white"><Sprout aria-hidden="true" className="size-5" /></span>
             Agrixore Admin
           </span>
-          <nav aria-label="Main" className="order-3 flex w-full flex-wrap gap-1 sm:order-none sm:w-auto">
+          <nav aria-label="Main" className="order-3 flex w-full flex-wrap gap-1">
             <NavLink to="/" end className={link}><LayoutDashboard aria-hidden="true" className="size-4" />Dashboard</NavLink>
             <NavLink to="/prices" className={link}><Store aria-hidden="true" className="size-4" />Mandi prices</NavLink>
             <NavLink to="/mandis" className={link}><MapPin aria-hidden="true" className="size-4" />Mandis</NavLink>
