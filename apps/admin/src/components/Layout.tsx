@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { LayoutDashboard, LogOut, MapPin, Megaphone, ShoppingBasket, Sprout, Store, Users, Wheat } from 'lucide-react';
+import { LayoutDashboard, LogOut, MapPin, Megaphone, MessagesSquare, ShoppingBasket, Sprout, Store, Users, Wheat } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { NavLink } from 'react-router-dom';
 import type { AdminProfile } from '@agrixore/shared';
@@ -35,6 +35,7 @@ export function Layout({ admin, children }: { admin: AdminProfile; children: Rea
             <NavLink to="/crops" className={link}><Wheat aria-hidden="true" className="size-4" />Crops</NavLink>
             <NavLink to="/notices" className={link}><Megaphone aria-hidden="true" className="size-4" />Kisan Board</NavLink>
             <NavLink to="/marketplace" className={link}><ShoppingBasket aria-hidden="true" className="size-4" />Marketplace</NavLink>
+            <NavLink to="/community" className={link}><MessagesSquare aria-hidden="true" className="size-4" />Community</NavLink>
             <NavLink to="/farmers" className={link}><Users aria-hidden="true" className="size-4" />Farmers</NavLink>
           </nav>
           <div className="ms-auto flex items-center gap-2">

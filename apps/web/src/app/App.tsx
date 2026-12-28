@@ -20,6 +20,9 @@ const AdPage = lazy(() => import('../features/market/AdPage').then((m) => ({ def
 const AdFormPage = lazy(() => import('../features/market/AdFormPage').then((m) => ({ default: m.AdFormPage })));
 const MyAdsPage = lazy(() => import('../features/market/MyAdsPage').then((m) => ({ default: m.MyAdsPage })));
 const AccountPage = lazy(() => import('../features/market/AccountPage').then((m) => ({ default: m.AccountPage })));
+const CommunityPage = lazy(() => import('../features/community/CommunityPage').then((m) => ({ default: m.CommunityPage })));
+const PostPage = lazy(() => import('../features/community/PostPage').then((m) => ({ default: m.PostPage })));
+const NewPostPage = lazy(() => import('../features/community/NewPostPage').then((m) => ({ default: m.NewPostPage })));
 const SettingsPage = lazy(() => import('../features/settings/SettingsPage').then((m) => ({ default: m.SettingsPage })));
 
 const queryClient = new QueryClient();
@@ -57,6 +60,9 @@ export function App() {
                 <Route path="market/edit/:id" element={<AdFormPage />} />
                 <Route path="market/mine" element={<MyAdsPage />} />
                 <Route path="market/account" element={<AccountPage />} />
+                <Route path="community" element={<CommunityPage />} />
+                <Route path="community/post/:id" element={<PostPage />} />
+                <Route path="community/new" element={<NewPostPage />} />
                 <Route path="settings" element={<SettingsPage />} />
                 <Route path="*" element={<Navigate to="/" replace />} />
               </Route>

@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useTranslation } from 'react-i18next';
-import { Camera, ChevronRight, CloudSun, History, Sprout, Store, TriangleAlert, WifiOff } from 'lucide-react';
+import { Camera, ChevronRight, CloudSun, History, Sprout, Store, TriangleAlert, UsersRound, WifiOff } from 'lucide-react';
 import { buttonClass } from '../../components/Button';
 import { BlobImage } from '../../components/BlobImage';
 import { Notice } from '../../components/Notice';
@@ -61,7 +61,7 @@ export function HomePage() {
       <InstallCard scanCount={recent?.count ?? 0} />
 
       <div className="grid gap-5 lg:grid-cols-3 lg:gap-6">
-        <div className={`grid grid-cols-3 gap-3 lg:gap-6 ${lastScan ? 'lg:col-span-2' : 'lg:col-span-3'}`}>
+        <div className={`grid grid-cols-2 gap-3 sm:grid-cols-4 lg:gap-6 ${lastScan ? 'lg:col-span-2' : 'lg:col-span-3'}`}>
           <Link to="/weather" className={tile}>
             {data ? <WeatherIcon condition={conditionFromCode(data.current.code)} className="size-7 text-leaf lg:size-9" /> : <CloudSun aria-hidden="true" className="size-7 text-leaf lg:size-9" />}
             <span>
@@ -72,6 +72,10 @@ export function HomePage() {
           <Link to="/mandi" className={tile}>
             <Store aria-hidden="true" className="size-7 text-leaf lg:size-9" />
             <span className="font-semibold text-canopy lg:text-lg">{t('home.tileMandi')}</span>
+          </Link>
+          <Link to="/community" className={tile}>
+            <UsersRound aria-hidden="true" className="size-7 text-leaf lg:size-9" />
+            <span className="font-semibold text-canopy lg:text-lg">{t('home.tileCommunity')}</span>
           </Link>
           <Link to="/history" className={tile}>
             <History aria-hidden="true" className="size-7 text-leaf lg:size-9" />

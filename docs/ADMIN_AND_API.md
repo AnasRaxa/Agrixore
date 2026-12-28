@@ -73,6 +73,16 @@ Success: `{ "data": ..., "meta": ... }`. Error: `{ "error": { "code", "message",
 | GET | `/api/v1/admin/prices?commodity=&district=&from=&to=&page=&limit=` | admin | Manual prices, newest first |
 | PUT | `/api/v1/admin/prices` | admin | Create or update up to 200 prices: `{ "prices": [{ commodityId, districtId, marketDate, min, modal, max }] }` |
 | DELETE | `/api/v1/admin/prices/:id` | admin | Delete one manual price |
+| GET | `/api/v1/community/posts` | none | Kisan Community feed (newest 200 visible posts) |
+| GET | `/api/v1/community/posts/:id` | optional farmer token | One post with comments (`likedByMe` when signed in) |
+| POST | `/api/v1/community/posts` | farmer | Share a post: `{ "post": { text, topic, cropId?, districtId }, "photos": [base64 JPEG, up to 3] }` |
+| DELETE | `/api/v1/community/posts/:id` | farmer (author) | Delete own post with its photos and comments |
+| PUT | `/api/v1/community/posts/:id/like` | farmer | `{ "liked": true \| false }` |
+| POST / DELETE | `/api/v1/community/posts/:id/comments`, `/comments/:commentId` | farmer | Add a comment / delete one (its writer or the post's author) |
+| POST | `/api/v1/community/posts/:id/report` | farmer | `{ "reason" }`; 3 reports hide the post |
+| GET | `/api/v1/admin/community/posts?view=reported\|hidden\|all` | admin | Posts to check |
+| POST | `/api/v1/admin/community/posts/:id/hide` | admin | `{ "hidden": true \| false }` (showing again clears the reports) |
+| DELETE | `/api/v1/admin/community/posts/:id` | admin | Delete a post with its photos and comments |
 
 ## Tests
 

@@ -9,11 +9,12 @@ export const accountRepo = {
   async updateAccount(account: FarmerAccountDto) {
     await db.account.update('me', { account });
   },
-  /** Signing out also forgets the seller's own ads on this phone. */
+  /** Signing out also forgets the seller's own ads, and which community posts this farmer liked, on this phone. */
   async clear() {
-    await db.transaction('rw', db.account, db.marketCache, async () => {
+    await db.transaction('rw', db.account, db.marketCache, db.communityCache, async () => {
       await db.account.delete('me');
       await db.marketCache.delete('mine');
+      await db.communityCache.where('key').startsWith('post:').delete();
     });
   },
 };

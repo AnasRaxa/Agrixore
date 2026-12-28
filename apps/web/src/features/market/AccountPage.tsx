@@ -13,8 +13,8 @@ import { MarketError, errorKey } from './api';
 import { DistrictSelect, districtName, inputClass } from './parts';
 import { deleteAccount, signIn, signOut, signUp, updateProfile, useAccount } from './useAccount';
 
-/** Only paths inside the marketplace, so a link cannot send the farmer somewhere else after signing in. */
-const safeNext = (next: string | null) => (next && /^\/market(\/[\w/-]*)?$/.test(next) ? next : '/market');
+/** Only paths inside the marketplace or the Kisan Community, so a link cannot send the farmer somewhere else after signing in. */
+const safeNext = (next: string | null) => (next && /^\/(market|community)(\/[\w/-]*)?$/.test(next) ? next : '/market');
 
 function PasswordInput({ id, value, onChange, autoComplete, invalid }: { id: string; value: string; onChange: (v: string) => void; autoComplete: string; invalid?: boolean }) {
   const { t } = useTranslation();

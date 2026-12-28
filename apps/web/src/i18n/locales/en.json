@@ -8,7 +8,8 @@
     "scan": "Scan",
     "weather": "Weather",
     "mandi": "Mandi",
-    "market": "Market"
+    "market": "Market",
+    "community": "Community"
   },
   "crops": {
     "maize": "Corn",
@@ -65,7 +66,8 @@
     "tileHistory": "History",
     "lastScan": "Last scan",
     "weatherSetup": "Set location",
-    "recent": "Recent"
+    "recent": "Recent",
+    "tileCommunity": "Community"
   },
   "scan": {
     "title": "Scan a leaf",
@@ -272,7 +274,7 @@
     "about": "About",
     "version": "Version {{version}}",
     "model": "Disease model",
-    "modelDemo": "Not available on this phone yet",
+    "modelDemo": "Not installed (demo mode)",
     "modelInstalled": "Version {{version}}",
     "weatherCredit": "Weather data: Open-Meteo.com",
     "disclaimer": "Agrixore gives advisory information only. It does not replace an agriculture expert.",
@@ -489,7 +491,7 @@
     },
     "account": {
       "title": "Account",
-      "why": "You need an account to post or report ads. Browsing needs no account.",
+      "why": "You need an account to post ads, share in the Community or report. Browsing needs no account.",
       "phone": "Mobile number",
       "password": "Password",
       "newPassword": "Choose a password",
@@ -506,7 +508,7 @@
       "saved": "Saved.",
       "signOut": "Sign out",
       "delete": "Delete my account",
-      "deleteWarning": "This deletes your account and all your ads for good.",
+      "deleteWarning": "This deletes your account, all your ads and your community posts for good.",
       "deleteConfirm": "Delete account"
     },
     "errors": {
@@ -526,6 +528,92 @@
       "passwordEmpty": "Enter your password.",
       "name": "Enter your name.",
       "wrongPassword": "The password is not correct."
+    }
+  },
+  "community": {
+    "title": "Kisan Community",
+    "subtitle": "Share photos and news from your fields. Ask other farmers and help them.",
+    "share": "Share",
+    "shareFirst": "Share the first post",
+    "topicLabel": "Show posts about",
+    "all": "All",
+    "mine": "My posts",
+    "topic": {
+      "field": "My field",
+      "pest": "Pest or disease",
+      "weather": "Weather",
+      "harvest": "Harvest",
+      "question": "Question",
+      "tip": "Tip"
+    },
+    "offline": "You are offline. Showing posts saved on this phone.",
+    "loadError": "Could not load new posts. Showing posts saved on this phone.",
+    "loading": "Loading posts…",
+    "empty": "No posts yet.",
+    "noMatch": "No posts about this yet.",
+    "adviceNote": "Posts are written by farmers, not checked by experts. Ask your local agriculture officer before using any chemical.",
+    "photoN": "Photo {{n}}",
+    "likesLabel": "Likes",
+    "commentsLabel": "Comments",
+    "back": "Community",
+    "like": "Like",
+    "liked": "Liked",
+    "sharePost": "Share",
+    "signInToLike": "Sign in to like posts.",
+    "signInToComment": "Sign in to write a comment.",
+    "commentsTitle": "Comments ({{n}})",
+    "commentsOffline": "You are offline. Comments may be out of date.",
+    "noComments": "No comments yet. Be the first to reply.",
+    "addComment": "Write a comment",
+    "commentPlaceholder": "Your reply or advice",
+    "send": "Send",
+    "deleteComment": "Delete comment",
+    "deletePost": "Delete my post",
+    "deleteConfirm": "Delete this post and its comments for good?",
+    "postOffline": "This post is not saved on this phone. Connect to the internet to open it.",
+    "report": {
+      "open": "Report this post",
+      "why": "What is wrong with this post?",
+      "send": "Send report",
+      "thanks": "Thank you. The Agrixore team will check this post.",
+      "signIn": "Sign in to report a post.",
+      "reasons": {
+        "spam": "Spam or advertising",
+        "offensive": "Rude or offensive",
+        "wrong_info": "Wrong or harmful advice",
+        "not_farming": "Not about farming",
+        "other": "Something else"
+      }
+    },
+    "form": {
+      "title": "Share with other farmers",
+      "rules": "Your post is shown to everyone at once with your name and district. Your phone number is never shown. Be kind, and do not post brand names or doses of chemicals.",
+      "topic": "What is it about?",
+      "text": "Your post",
+      "placeholder": {
+        "field": "How does your crop look? What did you do this week?",
+        "pest": "What do you see on the leaves or plants? Since when?",
+        "weather": "How is the weather in your area?",
+        "harvest": "How was your harvest?",
+        "question": "What would you like to ask other farmers?",
+        "tip": "What worked well on your farm?"
+      },
+      "left": "{{n}} letters left",
+      "textEmpty": "Write something first.",
+      "crop": "Crop (optional)",
+      "noCrop": "No crop",
+      "district": "District",
+      "photosHint": "Optional. Add up to {{max}} photos of your field or crop.",
+      "photoPrivacy": "Photos are made smaller and location data (GPS) is removed on your phone before they are sent.",
+      "offline": "You are offline. Connect to the internet to share.",
+      "send": "Share post",
+      "sending": "Sharing…"
+    },
+    "errors": {
+      "notFound": "This post is not available any more.",
+      "tooMany": "You have shared many posts today. Try again tomorrow.",
+      "notAllowed": "This is not allowed.",
+      "check": "Some details are not right. Please check the post."
     }
   }
 }

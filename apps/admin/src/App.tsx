@@ -3,6 +3,7 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { ApiError } from './api';
 import { Layout } from './components/Layout';
 import { Button, Notice, Spinner } from './components/ui';
+import { CommunityPage } from './pages/Community';
 import { CropsPage } from './pages/Crops';
 import { DashboardPage } from './pages/Dashboard';
 import { FarmersPage } from './pages/Farmers';
@@ -47,6 +48,7 @@ function Gate() {
         <Route path="/crops" element={<CropsPage />} />
         <Route path="/notices" element={<NoticesPage />} />
         <Route path="/marketplace" element={<MarketplacePage />} />
+        <Route path="/community" element={<CommunityPage />} />
         <Route path="/farmers" element={<FarmersPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

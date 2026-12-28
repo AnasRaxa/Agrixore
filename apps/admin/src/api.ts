@@ -1,4 +1,4 @@
-import type { AdminAdDto, AdminFarmerDto, AdminCommodityDto, AdminMarketDto, AdminNoticeDto, AdminPriceDto, AdminProfile, CommodityInput, MarketInput, NoticeInput, PriceInput, PriceSummary } from '@agrixore/shared';
+import type { AdminAdDto, AdminFarmerDto, AdminPostDto, AdminCommodityDto, AdminMarketDto, AdminNoticeDto, AdminPriceDto, AdminProfile, CommodityInput, MarketInput, NoticeInput, PriceInput, PriceSummary } from '@agrixore/shared';
 
 export class ApiError extends Error {
   constructor(
@@ -65,10 +65,15 @@ export const api = {
   deleteAd: (id: string) => call<{ ok: true }>('DELETE', `/admin/market/ads/${encodeURIComponent(id)}`).then(() => undefined),
   farmers: () => call<AdminFarmerDto[]>('GET', '/admin/market/farmers').then((r) => r.data),
   blockFarmer: (id: string, blocked: boolean) => call<{ ok: true }>('POST', `/admin/market/farmers/${encodeURIComponent(id)}/block`, { blocked }).then(() => undefined),
+  communityPosts: (view: PostView) => call<AdminPostDto[]>('GET', `/admin/community/posts?view=${view}`).then((r) => r.data),
+  hidePost: (id: string, hidden: boolean) => call<{ ok: true }>('POST', `/admin/community/posts/${encodeURIComponent(id)}/hide`, { hidden }).then(() => undefined),
+  deletePost: (id: string) => call<{ ok: true }>('DELETE', `/admin/community/posts/${encodeURIComponent(id)}`).then(() => undefined),
   resetFarmerPassword: (id: string) => call<{ password: string }>('POST', `/admin/market/farmers/${encodeURIComponent(id)}/reset-password`).then((r) => r.data),
 };
 
 export const AD_VIEWS = ['pending', 'reported', 'live', 'rejected', 'closed', 'all'] as const;
 export type AdView = (typeof AD_VIEWS)[number];
+export const POST_VIEWS = ['reported', 'hidden', 'all'] as const;
+export type PostView = (typeof POST_VIEWS)[number];
 /** Ad photos are served by the same server as the dashboard. */
 export const photoUrl = (id: string) => `/api/v1/market/photos/${encodeURIComponent(id)}`;

@@ -9,7 +9,7 @@ import { preparePhoto, type PreparedPhoto } from './photos';
 export type PickedPhoto = { kind: 'saved'; id: string } | { kind: 'new'; photo: PreparedPhoto };
 
 /** Up to three photos from the camera or gallery. They are shrunk and cleaned on the phone before upload. */
-export function PhotoPicker({ value, onChange, error }: { value: PickedPhoto[]; onChange: (p: PickedPhoto[]) => void; error?: string }) {
+export function PhotoPicker({ value, onChange, error, hint }: { value: PickedPhoto[]; onChange: (p: PickedPhoto[]) => void; error?: string; /** Replaces the marketplace hint. */ hint?: string }) {
   const { t } = useTranslation();
   const input = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
@@ -41,7 +41,7 @@ export function PhotoPicker({ value, onChange, error }: { value: PickedPhoto[]; 
   return (
     <fieldset aria-describedby={error ? 'photos-error' : 'photos-hint'}>
       <legend className="mb-1 font-semibold">{t('market.form.photos')}</legend>
-      <p id="photos-hint" className="mb-2 text-sm text-muted">{t('market.form.photosHint', { max: AD_LIMITS.maxPhotos })}</p>
+      <p id="photos-hint" className="mb-2 text-sm text-muted">{hint ?? t('market.form.photosHint', { max: AD_LIMITS.maxPhotos })}</p>
       <div className="flex flex-wrap gap-3">
         {value.map((p, i) => (
           <div key={p.kind === 'saved' ? p.id : p.photo.url} className="relative">
