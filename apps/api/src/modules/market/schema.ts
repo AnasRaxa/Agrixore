@@ -40,7 +40,7 @@ export const adInputSchema = z
   });
 
 /** A photo sent as base64 JPEG bytes (no data: prefix). The size is checked again after decoding. */
-const photoData = z
+export const photoDataSchema = z
   .string()
   .max(Math.ceil(AD_LIMITS.photoBytes / 3) * 4 + 4, 'The photo is too large')
   .regex(/^[A-Za-z0-9+/]+={0,2}$/, 'The photo could not be read')
@@ -49,13 +49,13 @@ export const photoId = z.string().regex(/^[a-f0-9]{32}$/, 'Unknown photo');
 
 export const createAdSchema = z.object({
   ad: adInputSchema,
-  photos: z.array(photoData).min(1, 'Add at least one photo').max(AD_LIMITS.maxPhotos, `Add at most ${AD_LIMITS.maxPhotos} photos`),
+  photos: z.array(photoDataSchema).min(1, 'Add at least one photo').max(AD_LIMITS.maxPhotos, `Add at most ${AD_LIMITS.maxPhotos} photos`),
 });
 export const updateAdSchema = z
   .object({
     ad: adInputSchema,
     keepPhotoIds: z.array(photoId).max(AD_LIMITS.maxPhotos).default([]),
-    newPhotos: z.array(photoData).max(AD_LIMITS.maxPhotos).default([]),
+    newPhotos: z.array(photoDataSchema).max(AD_LIMITS.maxPhotos).default([]),
   })
   .superRefine((b, ctx) => {
     const total = b.keepPhotoIds.length + b.newPhotos.length;
