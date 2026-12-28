@@ -35,6 +35,7 @@ export const DISTRICTS: readonly District[] = [
   { id: 'rahim-yar-khan', name: { en: 'Rahim Yar Khan', ur: 'رحیم یار خان' }, province: 'punjab', lat: 28.42, lon: 70.3 },
   { id: 'jhang', name: { en: 'Jhang', ur: 'جھنگ' }, province: 'punjab', lat: 31.27, lon: 72.32 },
   { id: 'khanewal', name: { en: 'Khanewal', ur: 'خانیوال' }, province: 'punjab', lat: 30.3, lon: 71.93 },
+  { id: 'muzaffargarh', name: { en: 'Muzaffargarh', ur: 'مظفر گڑھ' }, province: 'punjab', lat: 30.07, lon: 71.19 },
   { id: 'dera-ghazi-khan', name: { en: 'Dera Ghazi Khan', ur: 'ڈیرہ غازی خان' }, province: 'punjab', lat: 30.05, lon: 70.64 },
   { id: 'islamabad', name: { en: 'Islamabad', ur: 'اسلام آباد' }, province: 'ict', lat: 33.68, lon: 73.05 },
   { id: 'peshawar', name: { en: 'Peshawar', ur: 'پشاور' }, province: 'kp', lat: 34.01, lon: 71.58 },

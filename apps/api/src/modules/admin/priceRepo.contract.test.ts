@@ -3,10 +3,10 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { InMemoryMandiRepo } from '../mandi/inMemoryRepo';
 import { CommodityModel, MarketModel, MongoMandiRepo, PriceModel } from '../mandi/mongoRepo';
 import { emptyData } from '../mandi/seed';
-import type { MandiRepo } from '../mandi/repo';
+import type { MandiImportRepo, MandiRepo } from '../mandi/repo';
 import type { MandiAdminRepo, MandiCatalogRepo, ManualPriceRow } from './priceRepo';
 
-type Repo = MandiAdminRepo & MandiRepo & MandiCatalogRepo;
+type Repo = MandiAdminRepo & MandiRepo & MandiCatalogRepo & MandiImportRepo;
 const LAHORE = 'lahore-grain-market';
 const MULTAN = 'multan-ghalla-mandi';
 const p = (over: Partial<ManualPriceRow> = {}): ManualPriceRow => ({
@@ -103,6 +103,21 @@ function contract(label: string, make: () => Promise<Harness>, skip = false) {
         expect((await repo.latestPrices({ commodityIds: ['wheat'], marketIds: [LAHORE] })).map((r) => r.modal)).toEqual([4000]);
         expect(await repo.latestPrices({ commodityId: 'rice', commodityIds: ['wheat'] })).toEqual([]);
         expect((await repo.findPrices({ marketIds: [MULTAN] }, page)).total).toBe(1);
+      });
+    });
+
+    describe('imported prices', () => {
+      const imported = (over: Partial<ManualPriceRow> = {}) => ({ ...p(over), currency: 'PKR' as const, source: 'AMIS test', sample: false });
+      it('adds missing rows only, never changes a saved one, and counts by source', async () => {
+        await repo.upsertManualPrices([p()], 'a@x.co');
+        expect(await repo.insertMissingPrices([imported({ modal: 1, min: 1, max: 1 }), imported({ marketDate: '2026-10-10' }), inMultan()].map((r) => ({ ...imported(), ...r })))).toBe(2);
+        expect(await repo.insertMissingPrices([imported({ marketDate: '2026-10-10', modal: 9 })])).toBe(0);
+        expect(await repo.countBySource('AMIS test')).toBe(2);
+        const rows = (await repo.findPrices({}, page)).rows;
+        expect(rows.find((r) => r.marketId === LAHORE && r.marketDate === '2026-10-11')).toMatchObject({ source: 'manual', modal: 4000 });
+        expect(rows.find((r) => r.marketId === LAHORE && r.marketDate === '2026-10-10')).toMatchObject({ source: 'AMIS test', modal: 4000, sample: false });
+        // Imported rows are not admin-managed.
+        expect((await repo.listManualPrices({}, page)).total).toBe(1);
       });
     });
 

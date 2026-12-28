@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { convertArea, preferRealPrices, toScanState, type Prediction } from './index';
+import { convertArea, per100kgToPerMaund, preferRealPrices, toScanState, type Prediction } from './index';
 
 const p = (kind: Prediction['kind'], probability: number): Prediction => ({ classId: 'x', kind, probability });
 
@@ -16,6 +16,11 @@ describe('toScanState', () => {
     expect(toScanState(p('healthy', 0.95), { capped: true })).toBe('possible');
     expect(toScanState(p('disease', 0.3), { capped: true })).toBe('unsure');
   });
+});
+
+describe('per100kgToPerMaund', () => {
+  it('converts a price per 100 kg to a price per 40 kg', () => expect(per100kgToPerMaund(4150)).toBe(1660));
+  it('rounds to whole rupees', () => expect(per100kgToPerMaund(6008)).toBe(2403));
 });
 
 describe('convertArea', () => {

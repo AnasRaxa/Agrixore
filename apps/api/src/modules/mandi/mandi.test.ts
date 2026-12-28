@@ -2,7 +2,8 @@ import type { MandiPriceDto } from '@agrixore/shared';
 import request from 'supertest';
 import { describe, expect, it } from 'vitest';
 import { buildTestApp } from '../../test/helpers';
-import { emptyData, sampleData, type MandiData } from './seed';
+import { fixtureData } from '../../test/fixtures';
+import { emptyData, type MandiData } from './seed';
 
 const row = (over: Partial<MandiPriceDto>): MandiPriceDto => ({
   commodityId: 'wheat', marketId: 'm1', districtId: 'faisalabad', marketDate: '2026-01-10',
@@ -11,11 +12,11 @@ const row = (over: Partial<MandiPriceDto>): MandiPriceDto => ({
 
 const market = (id: string, districtId: string) => ({ id, districtId, name: { en: id, ur: id } });
 /** Prices are only shown for mandis in the catalog, so the fixtures' mandis are added to it. */
-const markets = [...sampleData.markets, market('m1', 'faisalabad'), market('m2', 'multan'), market('faisalabad-manual', 'faisalabad'), market('faisalabad-other', 'faisalabad')];
+const markets = [...fixtureData.markets, market('m1', 'faisalabad'), market('m2', 'multan'), market('faisalabad-manual', 'faisalabad'), market('faisalabad-other', 'faisalabad')];
 
 // Test fixture values only. They are not real prices.
 const fixture: MandiData = {
-  commodities: sampleData.commodities,
+  commodities: fixtureData.commodities,
   markets,
   prices: [
     row({ marketDate: '2026-01-08', modal: 101 }),
@@ -87,7 +88,7 @@ describe('GET /mandi/prices/latest', () => {
 describe('real prices beside sample prices', () => {
   // Fixture values only, not real prices.
   const mixed: MandiData = {
-    commodities: sampleData.commodities,
+    commodities: fixtureData.commodities,
     markets,
     prices: [
       row({ marketId: 'faisalabad-sample', source: 'sample', sample: true, modal: 999 }),
@@ -130,7 +131,7 @@ describe('sample data safety', () => {
 
 describe('prices outside the catalog', () => {
   it('are not shown when their mandi or crop is not in the catalog', async () => {
-    const data: MandiData = { commodities: sampleData.commodities, markets, prices: [row({}), row({ marketId: 'gone' }), row({ commodityId: 'gold' })] };
+    const data: MandiData = { commodities: fixtureData.commodities, markets, prices: [row({}), row({ marketId: 'gone' }), row({ commodityId: 'gold' })] };
     const res = await request(buildTestApp({ data })).get('/api/v1/mandi/prices/latest');
     expect(res.body.data.map((r: MandiPriceDto) => `${r.commodityId}|${r.marketId}`)).toEqual(['wheat|m1']);
   });
