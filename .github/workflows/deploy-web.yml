@@ -1,14 +1,20 @@
-name: Deploy web (Vercel)
+name: Deploy (Vercel)
 
-# Frontend only. Pull requests get a preview URL, pushes to main go to production.
+# One Vercel project serves the farmer app (/), the admin dashboard (/admin/) and the API (/api/), built by
+# scripts/build-vercel.mjs. Pull requests get a preview URL, pushes to main go to production.
+# The API needs MONGODB_URI, JWT_SECRET and CORS_ORIGINS set in the Vercel project (see docs/DEPLOYMENT.md);
+# until then it answers 503 "not set up yet" and the rest of the site works.
 # Needs three repository secrets: VERCEL_TOKEN, VERCEL_ORG_ID, VERCEL_PROJECT_ID (see docs/DEPLOYMENT.md).
 on:
   push:
     branches: [main]
     paths:
       - "apps/web/**"
+      - "apps/admin/**"
+      - "apps/api/**"
       - "packages/shared/**"
       - "content/**"
+      - "scripts/build-vercel.mjs"
       - "package.json"
       - "pnpm-lock.yaml"
       - "pnpm-workspace.yaml"
@@ -19,8 +25,11 @@ on:
   pull_request:
     paths:
       - "apps/web/**"
+      - "apps/admin/**"
+      - "apps/api/**"
       - "packages/shared/**"
       - "content/**"
+      - "scripts/build-vercel.mjs"
       - "package.json"
       - "pnpm-lock.yaml"
       - "pnpm-workspace.yaml"

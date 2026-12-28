@@ -2,6 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import type { AdDto, MyAdDto } from '@agrixore/shared';
 import { marketCacheRepo } from '../../db/market';
+import { hasApi } from '../../lib/apiBase';
 import { useOnline } from '../../lib/online';
 import { marketCall, sellerCall } from './api';
 import { useAccount } from './useAccount';
@@ -12,7 +13,7 @@ export function useMarketAds() {
   const cached = useLiveQuery(async () => ({ r: await marketCacheRepo.ads() }), []);
   const query = useQuery({
     queryKey: ['market', 'ads'],
-    enabled: online && !!import.meta.env.VITE_API_BASE_URL,
+    enabled: online && hasApi(),
     staleTime: 5 * 60_000,
     retry: 1,
     queryFn: async ({ signal }) => {
