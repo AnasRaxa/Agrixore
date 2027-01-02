@@ -11,6 +11,7 @@ import { OnboardingPage } from '../features/onboarding';
 // Route pages are lazy-loaded straight from their files so each screen becomes its own chunk.
 const ScanPage = lazy(() => import('../features/scan/ScanPage').then((m) => ({ default: m.ScanPage })));
 const ResultPage = lazy(() => import('../features/scan/ResultPage').then((m) => ({ default: m.ResultPage })));
+const FieldsPage = lazy(() => import('../features/fields/FieldsPage').then((m) => ({ default: m.FieldsPage })));
 const HistoryPage = lazy(() => import('../features/scan/HistoryPage').then((m) => ({ default: m.HistoryPage })));
 const WeatherPage = lazy(() => import('../features/weather/WeatherPage').then((m) => ({ default: m.WeatherPage })));
 const MandiPage = lazy(() => import('../features/mandi/MandiPage').then((m) => ({ default: m.MandiPage })));
@@ -50,6 +51,7 @@ export function App() {
                 <Route index element={<HomePage />} />
                 <Route path="scan" element={<ScanPage />} />
                 <Route path="result/:id" element={<ResultPage />} />
+                <Route path="fields" element={<FieldsPage />} />
                 <Route path="history" element={<HistoryPage />} />
                 <Route path="weather" element={<WeatherPage />} />
                 <Route path="mandi" element={<MandiPage />} />

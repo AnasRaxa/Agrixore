@@ -85,6 +85,16 @@ export interface PriceTarget {
   active: boolean;
 }
 
+export interface FieldRecord {
+  id: string;
+  name: string;
+  crop: string;
+  /** YYYY-MM-DD */
+  sownOn: string;
+  area: number;
+  unit: 'acre' | 'kanal';
+}
+
 class AgrixoreDB extends Dexie {
   settings!: EntityTable<SettingRecord, 'key'>;
   scans!: EntityTable<ScanRecord, 'id'>;
@@ -95,6 +105,8 @@ class AgrixoreDB extends Dexie {
   account!: EntityTable<AccountRecord, 'key'>;
   marketCache!: EntityTable<MarketCacheRecord, 'key'>;
   communityCache!: EntityTable<CommunityCacheRecord, 'key'>;
+
+  fields!: EntityTable<FieldRecord, 'id'>;
 
   constructor() {
     super('agrixore');
@@ -112,6 +124,8 @@ class AgrixoreDB extends Dexie {
     this.version(3).stores({ account: 'key', marketCache: 'key' });
     // v4: Kisan Community posts. A new table only, so existing data needs no migration.
     this.version(4).stores({ communityCache: 'key' });
+    // v5: the farmer's own fields. A new table only.
+    this.version(5).stores({ fields: 'id' });
   }
 }
 

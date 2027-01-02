@@ -58,6 +58,8 @@ export function HomePage() {
 
       <HomeBoard />
 
+      <Link to="/fields" className="block rounded-2xl border border-line bg-surface p-4 font-semibold text-canopy hover:border-leaf">{t('fields.title')}</Link>
+
       <InstallCard scanCount={recent?.count ?? 0} />
 
       <div className="grid gap-5 lg:grid-cols-3 lg:gap-6">

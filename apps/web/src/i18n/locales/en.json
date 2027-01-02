@@ -624,5 +624,19 @@
       "notAllowed": "This is not allowed.",
       "check": "Some details are not right. Please check the post."
     }
+  },
+  "fields": {
+    "title": "My fields",
+    "name": "Field name",
+    "crop": "Crop",
+    "sownOn": "Sowing date",
+    "area": "Area",
+    "unit": "Unit",
+    "acre": "acre",
+    "kanal": "kanal",
+    "add": "Add field",
+    "delete": "Delete",
+    "confirmDelete": "Delete this field?",
+    "days": "Days since sowing: {{days}}"
   }
 }
