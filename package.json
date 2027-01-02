@@ -2,7 +2,7 @@
   "name": "agrixore",
   "private": true,
   "version": "0.1.0",
-  "description": "Agrixore \u2014 offline-first PWA for farmers (disease detection, weather, mandi prices)",
+  "description": "Agrixore — offline-first PWA for farmers (disease detection, weather, mandi prices)",
   "packageManager": "pnpm@12.10.1",
   "engines": {
     "node": ">=22"
@@ -17,6 +17,10 @@
     "test": "pnpm -r --if-present test",
     "test:e2e": "echo \"E2E tests are added after Phase 1 screens stabilise.\"",
     "build": "pnpm -r --if-present build",
-    "content:validate": "node scripts/validate-content.mjs"
+    "content:validate": "node scripts/validate-content.mjs",
+    "e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0"
   }
 }
