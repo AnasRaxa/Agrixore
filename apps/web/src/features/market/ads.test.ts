@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { AdDto } from '@agrixore/shared';
+import type { AdDto } from '@agrixor/shared';
 import { filterAds, kmToAd, parsePrice, sortNearest } from './ads';
 
 /** Test ads only. */

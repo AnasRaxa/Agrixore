@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Bug, CircleHelp, CloudSun, Heart, Lightbulb, MessageCircle, Sprout, Wheat, type LucideIcon } from 'lucide-react';
-import type { PostDto, PostTopic } from '@agrixore/shared';
+import type { PostDto, PostTopic } from '@agrixor/shared';
 import { useSettings } from '../../db/settings';
 import { isolate } from '../../lib/bidi';
 import { formatNumber, formatTime } from '../../lib/format';

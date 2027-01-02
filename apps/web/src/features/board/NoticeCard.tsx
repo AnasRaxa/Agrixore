@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Bug, CalendarDays, ChevronRight, CloudRain, Droplets, ExternalLink, Landmark, MapPin, Share2, ShieldAlert, Sprout, TrendingUp, TriangleAlert, type LucideIcon } from 'lucide-react';
-import { DISTRICTS, PROVINCES, type NoticeDto, type NoticeType } from '@agrixore/shared';
+import { DISTRICTS, PROVINCES, type NoticeDto, type NoticeType } from '@agrixor/shared';
 import { useSettings } from '../../db/settings';
 import { formatDate } from '../../lib/format';
 import { shareText } from '../../lib/share';

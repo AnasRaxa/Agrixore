@@ -1,15 +1,15 @@
 /**
  * Creates the first admin account (there is deliberately no public sign-up) or resets a password.
  *
- *   pnpm --filter @agrixore/api admin:create                  # asks for email and password
- *   pnpm --filter @agrixore/api admin:create -- --reset-password
+ *   pnpm --filter @agrixor/api admin:create                  # asks for email and password
+ *   pnpm --filter @agrixor/api admin:create -- --reset-password
  *
  * Needs MONGODB_URI (from the environment or apps/api/.env). For scripts, ADMIN_EMAIL and ADMIN_PASSWORD can be set instead of being asked.
  */
 import { createInterface } from 'node:readline/promises';
 import { Writable } from 'node:stream';
 import { z } from 'zod';
-import { PASSWORD_MIN_LENGTH } from '@agrixore/shared';
+import { PASSWORD_MIN_LENGTH } from '@agrixor/shared';
 import { connectMongo, disconnectMongo, ensureIndexes } from '../db/connect';
 import { hashPassword } from '../lib/password';
 import { MongoAdminUserRepo } from '../modules/admin/userRepo.mongo';

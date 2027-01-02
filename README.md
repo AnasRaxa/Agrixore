@@ -1,4 +1,4 @@
-# Agrixore
+# Agrixor
 
 Offline-first PWA for farmers in Pakistan: on-device crop disease detection (corn, wheat, cotton), weather with irrigation advice, mandi prices, the Kisan Board (local farm news), the Kisan Market (buy, sell or rent farm inputs) and the Kisan Community (farmers share posts and photos from their fields), in Urdu (RTL) and English.
 

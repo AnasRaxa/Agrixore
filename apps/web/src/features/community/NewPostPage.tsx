@@ -3,7 +3,7 @@ import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useMutation } from '@tanstack/react-query';
 import { ChevronLeft, Send, ShieldCheck, WifiOff } from 'lucide-react';
-import { COMMUNITY_LIMITS, CROPS, POST_TOPICS, type CropId, type FarmerAccountDto, type PostTopic } from '@agrixore/shared';
+import { COMMUNITY_LIMITS, CROPS, POST_TOPICS, type CropId, type FarmerAccountDto, type PostTopic } from '@agrixor/shared';
 import { Button } from '../../components/Button';
 import { Chip } from '../../components/Chip';
 import { Notice } from '../../components/Notice';

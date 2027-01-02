@@ -1,5 +1,5 @@
 import mongoose, { Schema } from 'mongoose';
-import type { AdminRole } from '@agrixore/shared';
+import type { AdminRole } from '@agrixor/shared';
 import type { AdminUser, AdminUserRepo } from './userRepo';
 
 interface AdminDoc { email: string; passwordHash: string; role: AdminRole; lastLoginAt?: Date }

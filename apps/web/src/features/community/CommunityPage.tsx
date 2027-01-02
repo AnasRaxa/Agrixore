@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { PenLine, ShieldCheck, UsersRound, WifiOff } from 'lucide-react';
-import { POST_TOPICS } from '@agrixore/shared';
+import { POST_TOPICS } from '@agrixor/shared';
 import { buttonClass } from '../../components/Button';
 import { Chip } from '../../components/Chip';
 import { Notice } from '../../components/Notice';

@@ -1,6 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import type { AdDto, MyAdDto } from '@agrixore/shared';
+import type { AdDto, MyAdDto } from '@agrixor/shared';
 import { marketCacheRepo } from '../../db/market';
 import { hasApi } from '../../lib/apiBase';
 import { useOnline } from '../../lib/online';

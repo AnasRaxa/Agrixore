@@ -1,5 +1,5 @@
 import Dexie, { type EntityTable } from 'dexie';
-import type { AdContactDto, AdDto, CommodityDto, CropChoice, FarmerAccountDto, MarketDto, MyAdDto, NoticeDto, PostDetailDto, PostDto, Prediction, ScanState } from '@agrixore/shared';
+import type { AdContactDto, AdDto, CommodityDto, CropChoice, FarmerAccountDto, MarketDto, MyAdDto, NoticeDto, PostDetailDto, PostDto, Prediction, ScanState } from '@agrixor/shared';
 import type { Forecast } from '../features/weather/types';
 import type { PriceRow } from '../features/mandi/types';
 import type { CropCheck } from '../ml/cropCheck';
@@ -50,7 +50,7 @@ export interface NoticeCacheRecord {
   seenAt?: string;
 }
 
-/** The marketplace sign-in on this phone. The token is only sent to the Agrixore API. */
+/** The marketplace sign-in on this phone. The token is only sent to the Agrixor API. */
 export interface AccountRecord { key: 'me'; token: string; account: FarmerAccountDto; savedAt: number }
 
 /**
@@ -95,7 +95,7 @@ export interface FieldRecord {
   unit: 'acre' | 'kanal';
 }
 
-class AgrixoreDB extends Dexie {
+class AgrixorDB extends Dexie {
   settings!: EntityTable<SettingRecord, 'key'>;
   scans!: EntityTable<ScanRecord, 'id'>;
   weatherCache!: EntityTable<WeatherCacheRecord, 'locationKey'>;
@@ -109,6 +109,7 @@ class AgrixoreDB extends Dexie {
   fields!: EntityTable<FieldRecord, 'id'>;
 
   constructor() {
+    // Old spelling kept on purpose: renaming the database would lose farmers' saved data.
     super('agrixore');
     // Always bump the version and add a migration when the schema changes. Never edit an old version.
     this.version(1).stores({
@@ -129,4 +130,4 @@ class AgrixoreDB extends Dexie {
   }
 }
 
-export const db = new AgrixoreDB();
+export const db = new AgrixorDB();

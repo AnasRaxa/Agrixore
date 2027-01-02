@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks';
-import type { FarmerAccountDto, SessionDto, SignInInput, SignUpInput } from '@agrixore/shared';
+import type { FarmerAccountDto, SessionDto, SignInInput, SignUpInput } from '@agrixor/shared';
 import { accountRepo } from '../../db/market';
 import { marketCall, sellerCall } from './api';
 

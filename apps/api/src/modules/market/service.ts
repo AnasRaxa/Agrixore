@@ -2,7 +2,7 @@ import { randomBytes, randomInt } from 'node:crypto';
 import {
   AD_LIMITS, AUTO_HIDE_REPORTS,
   type AdContactDto, type AdDto, type AdInput, type AdminAdDto, type AdminFarmerDto, type AdStatus, type FarmerAccountDto, type MyAdDto, type ReportReason, type SessionDto,
-} from '@agrixore/shared';
+} from '@agrixor/shared';
 import { cleanJpeg } from '../../lib/jpeg';
 import { AppError } from '../../lib/errors';
 import { dummyHash, hashPassword, verifyPassword } from '../../lib/password';

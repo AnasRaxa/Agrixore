@@ -1,5 +1,5 @@
 import type { TFunction } from 'i18next';
-import type { Lang, ScanState } from '@agrixore/shared';
+import type { Lang, ScanState } from '@agrixor/shared';
 import { getContent } from '../../ml/content';
 
 export function classNameOf(classId: string, lang: Lang): string {

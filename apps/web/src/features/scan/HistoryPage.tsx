@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useTranslation } from 'react-i18next';
 import { ChevronRight, ScanLine } from 'lucide-react';
-import { CROPS, type CropChoice } from '@agrixore/shared';
+import { CROPS, type CropChoice } from '@agrixor/shared';
 import { BlobImage } from '../../components/BlobImage';
 import { Chip } from '../../components/Chip';
 import { buttonClass } from '../../components/Button';

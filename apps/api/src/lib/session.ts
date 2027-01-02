@@ -1,8 +1,8 @@
 import { SignJWT, jwtVerify } from 'jose';
-import type { AdminProfile } from '@agrixore/shared';
+import type { AdminProfile } from '@agrixor/shared';
 
-const ISSUER = 'agrixore-api';
-const AUDIENCE = 'agrixore-admin';
+const ISSUER = 'agrixor-api';
+const AUDIENCE = 'agrixor-admin';
 
 export interface Sessions {
   issue(admin: AdminProfile): Promise<string>;
@@ -33,7 +33,7 @@ export function createSessions(secret: string, hours: number): Sessions {
   };
 }
 
-const FARMER_AUDIENCE = 'agrixore-farmer';
+const FARMER_AUDIENCE = 'agrixor-farmer';
 
 export interface FarmerSessions {
   issue(farmerId: string, version: number): Promise<string>;

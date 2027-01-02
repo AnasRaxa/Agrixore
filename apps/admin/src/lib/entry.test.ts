@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { AdminPriceDto } from '@agrixore/shared';
+import type { AdminPriceDto } from '@agrixor/shared';
 import { draftFromPrevious, draftFromRecords, emptyDraft as emptyFor, fillBlanks, rowOf, rowsEqual, toBatch } from './entry';
 
 const IDS = ['wheat', 'rice', 'sugarcane'];

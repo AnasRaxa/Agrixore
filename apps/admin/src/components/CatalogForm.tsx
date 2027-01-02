@@ -1,4 +1,4 @@
-import type { Lang2 } from '@agrixore/shared';
+import type { Lang2 } from '@agrixor/shared';
 import { ApiError } from '../api';
 import { inputClass } from './ui';
 

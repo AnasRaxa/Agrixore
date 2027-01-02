@@ -1,4 +1,4 @@
-import type { AdminNoticeDto, NoticeDto, NoticeInput, NoticeStatus } from '@agrixore/shared';
+import type { AdminNoticeDto, NoticeDto, NoticeInput, NoticeStatus } from '@agrixor/shared';
 import { MAX_PUBLIC_NOTICES, toPublic, type NoticeRepo } from './repo';
 
 /** Used without a database (local development, tests). Same behaviour as the Mongo repo. */

@@ -2,7 +2,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { LayoutDashboard, LogOut, MapPin, Megaphone, MessagesSquare, ShoppingBasket, Sprout, Store, Users, Wheat } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { NavLink } from 'react-router-dom';
-import type { AdminProfile } from '@agrixore/shared';
+import type { AdminProfile } from '@agrixor/shared';
 import { api } from '../api';
 import { ME_KEY } from '../session';
 import { Button } from './ui';
@@ -26,7 +26,7 @@ export function Layout({ admin, children }: { admin: AdminProfile; children: Rea
         <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3">
           <span className="flex items-center gap-2 font-bold text-canopy">
             <span className="grid size-8 place-items-center rounded-lg bg-canopy text-white"><Sprout aria-hidden="true" className="size-5" /></span>
-            Agrixore Admin
+            Agrixor Admin
           </span>
           <nav aria-label="Main" className="order-3 flex w-full flex-wrap gap-1">
             <NavLink to="/" end className={link}><LayoutDashboard aria-hidden="true" className="size-4" />Dashboard</NavLink>

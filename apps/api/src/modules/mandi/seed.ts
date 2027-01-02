@@ -1,4 +1,4 @@
-import type { CommodityDto, MandiPriceDto, MarketDto } from '@agrixore/shared';
+import type { CommodityDto, MandiPriceDto, MarketDto } from '@agrixor/shared';
 
 export interface MandiData {
   commodities: CommodityDto[];

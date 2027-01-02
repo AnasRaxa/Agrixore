@@ -1,5 +1,5 @@
 {
-  "name": "@agrixore/api",
+  "name": "@agrixor/api",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -14,7 +14,7 @@
     "admin:create": "tsx --env-file-if-exists=.env src/scripts/createAdmin.ts"
   },
   "dependencies": {
-    "@agrixore/shared": "workspace:*",
+    "@agrixor/shared": "workspace:*",
     "cookie-parser": "1.4.7",
     "cors": "^2.8.6",
     "express": "^5.2.1",

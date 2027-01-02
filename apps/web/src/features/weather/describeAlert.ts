@@ -1,5 +1,5 @@
 import type { TFunction } from 'i18next';
-import type { Lang } from '@agrixore/shared';
+import type { Lang } from '@agrixor/shared';
 import { formatDay, todayInKarachi } from '../../lib/format';
 import type { WeatherAlert } from './types';
 

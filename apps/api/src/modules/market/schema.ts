@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { AD_CATEGORIES, AD_KINDS, AD_LIMITS, ALL_AD_PRICE_UNITS, DISTRICT_IDS, REPORT_REASONS, isUnitForKind, normalizePakPhone } from '@agrixore/shared';
+import { AD_CATEGORIES, AD_KINDS, AD_LIMITS, ALL_AD_PRICE_UNITS, DISTRICT_IDS, REPORT_REASONS, isUnitForKind, normalizePakPhone } from '@agrixor/shared';
 
 /** Messages are for developers and the admin dashboard; the farmer app shows its own translated text for each field. */
 const phone = z

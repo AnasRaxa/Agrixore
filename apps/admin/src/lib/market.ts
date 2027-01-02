@@ -1,4 +1,4 @@
-import { formatPakPhone, type AdCategory, type AdKind, type AdminAdDto, type AdPriceUnit, type AdStatus, type ReportReason } from '@agrixore/shared';
+import { formatPakPhone, type AdCategory, type AdKind, type AdminAdDto, type AdPriceUnit, type AdStatus, type ReportReason } from '@agrixor/shared';
 import type { AdView } from '../api';
 import { formatPkr } from './format';
 

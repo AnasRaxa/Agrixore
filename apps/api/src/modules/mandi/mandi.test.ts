@@ -1,4 +1,4 @@
-import type { MandiPriceDto } from '@agrixore/shared';
+import type { MandiPriceDto } from '@agrixor/shared';
 import request from 'supertest';
 import { describe, expect, it } from 'vitest';
 import { buildTestApp } from '../../test/helpers';

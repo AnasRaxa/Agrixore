@@ -1,4 +1,4 @@
-import type { PostReportReason, PostTopic } from '@agrixore/shared';
+import type { PostReportReason, PostTopic } from '@agrixor/shared';
 
 export interface PostRecord {
   id: string;

@@ -8,7 +8,7 @@ describe('health', () => {
   it('liveness returns the standard envelope', async () => {
     const res = await request(buildTestApp()).get('/api/v1/health');
     expect(res.status).toBe(200);
-    expect(res.body.data).toMatchObject({ status: 'ok', service: 'agrixore-api' });
+    expect(res.body.data).toMatchObject({ status: 'ok', service: 'agrixor-api' });
   });
 
   it('readiness is 200 when the data store answers', async () => {

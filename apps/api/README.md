@@ -19,5 +19,5 @@ pnpm test && pnpm build && pnpm start
 | `/api/v1/admin/*` | Admin sign-in, prices, crops, mandis, notices, ad approval, community moderation, farmer accounts (on only when `JWT_SECRET` is set). See [`docs/ADMIN_AND_API.md`](../../docs/ADMIN_AND_API.md) |
 
 **Data:** no `MONGODB_URI` means in-memory data that is lost on restart, starting with the default crops and the bundled AMIS Punjab prices. Production needs a database. Real prices need a verified source (PRODUCT.md F-MD-05).
-**Admin:** `pnpm --filter @agrixore/api admin:create` creates an admin account (needs `MONGODB_URI`). For a quick local try without a database, set `JWT_SECRET` and `ADMIN_DEV_EMAIL` / `ADMIN_DEV_PASSWORD` in `.env`.
+**Admin:** `pnpm --filter @agrixor/api admin:create` creates an admin account (needs `MONGODB_URI`). For a quick local try without a database, set `JWT_SECRET` and `ADMIN_DEV_EMAIL` / `ADMIN_DEV_PASSWORD` in `.env`.
 **MongoDB:** `MongoMandiRepo` mirrors the in-memory repo. Its manual-price (admin) methods are tested against a MongoDB-compatible database (`TEST_MONGODB_URI`); the `latestPrices` aggregation (`$group` + `$first`) was checked against MongoDB 8.2 on 2026-12-29. With no data, the API starts with the default crops and the bundled AMIS Punjab prices (`src/modules/mandi/bundled.ts`).

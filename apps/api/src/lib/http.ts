@@ -1,5 +1,5 @@
 import type { Response } from 'express';
-import type { ApiMeta } from '@agrixore/shared';
+import type { ApiMeta } from '@agrixor/shared';
 
 /** Standard success envelope: { data, meta? } (ARCHITECTURE.md section 8.2). */
 export function ok<T>(res: Response, data: T, meta?: ApiMeta): void {

@@ -11,9 +11,9 @@ import { fileURLToPath } from 'node:url';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const run = (cmd) => execSync(cmd, { cwd: root, stdio: 'inherit' });
 
-run('pnpm --filter @agrixore/web build');
-run('pnpm --filter @agrixore/admin build');
-run('pnpm --filter @agrixore/api build:vercel');
+run('pnpm --filter @agrixor/web build');
+run('pnpm --filter @agrixor/admin build');
+run('pnpm --filter @agrixor/api build:vercel');
 
 const out = join(root, '.vercel', 'output');
 rmSync(out, { recursive: true, force: true });

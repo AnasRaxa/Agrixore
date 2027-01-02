@@ -1,4 +1,4 @@
-import type { CropChoice, Prediction } from '@agrixore/shared';
+import type { CropChoice, Prediction } from '@agrixor/shared';
 import type { CropHead, CropProbabilities, ModelManifest } from './types';
 
 function softmax(values: number[], temperature: number): number[] {

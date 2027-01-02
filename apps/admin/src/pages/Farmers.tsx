@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Ban, KeyRound, ShieldCheck } from 'lucide-react';
 import { useState } from 'react';
-import { formatPakPhone, type AdminFarmerDto } from '@agrixore/shared';
+import { formatPakPhone, type AdminFarmerDto } from '@agrixor/shared';
 import { ApiError, api } from '../api';
 import { districtLabel } from '../catalog';
 import { Button, Card, Notice, Spinner, inputClass } from '../components/ui';

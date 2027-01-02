@@ -1,4 +1,4 @@
-# Agrixore — Architecture (ARCHITECTURE.md)
+# Agrixor — Architecture (ARCHITECTURE.md)
 
 > **Status (January 2027):** the repository exists and now includes farmer accounts, a marketplace and a community. Where older text below says these are out of scope or not built, this note and the code take priority.
 
@@ -91,7 +91,7 @@ Use the **latest stable versions at scaffold time**, then pin exact versions in 
 ## 4. Repository layout (monorepo)
 
 ```
-agrixore/
+agrixor/
 ├─ apps/
 │  ├─ web/                      # Farmer PWA (Vite + React)
 │  │  ├─ public/
@@ -356,7 +356,7 @@ Paginate list endpoints; return `ETag`/`Cache-Control` where useful.
 **Implementation notes (admin dashboard and manual mandi prices):** setup, deployment and the endpoint list are in `docs/ADMIN_AND_API.md`. Where it differs from the plan above:
 - Manual prices are written to the same `mandiPrices` store the farmer app reads, with `source: "manual"` and `sample: false`. Each district has one district-wide market, id `<district>-manual`. The stores implement `MandiAdminRepo` (`modules/admin/priceRepo.ts`) next to `MandiRepo`.
 - Admin passwords use **scrypt** (built into Node) instead of argon2 or bcrypt, to avoid a native add-on. The session is a signed JWT in an `HttpOnly`, `SameSite=Strict` cookie limited to `/api/v1/admin`; data-changing requests must come from the same site.
-- The dashboard is on only when `JWT_SECRET` is set. With a database, accounts are created with `pnpm --filter @agrixore/api admin:create` (no public sign-up). Without a database, `ADMIN_DEV_EMAIL` / `ADMIN_DEV_PASSWORD` provide an in-memory admin for development (refused in production).
+- The dashboard is on only when `JWT_SECRET` is set. With a database, accounts are created with `pnpm --filter @agrixor/api admin:create` (no public sign-up). Without a database, `ADMIN_DEV_EMAIL` / `ADMIN_DEV_PASSWORD` provide an in-memory admin for development (refused in production).
 - The API serves the built dashboard at `/admin/` so the cookie stays first-party and only one service is deployed.
 - Validation schemas (zod) live in `apps/api`; `packages/shared` holds only types, constants and the dependency-free `validatePriceValues` rule that both the API and the dashboard use.
 

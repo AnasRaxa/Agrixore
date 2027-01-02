@@ -1,4 +1,4 @@
-import { validatePriceValues, type AdminPriceDto, type PriceInput } from '@agrixore/shared';
+import { validatePriceValues, type AdminPriceDto, type PriceInput } from '@agrixor/shared';
 
 /** What the person has typed for one crop. Kept as text so a half-typed number is not lost. */
 export interface RowDraft { min: string; modal: string; max: string }

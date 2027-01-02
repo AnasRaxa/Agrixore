@@ -1,4 +1,4 @@
-import type { CropChoice, Prediction } from '@agrixore/shared';
+import type { CropChoice, Prediction } from '@agrixor/shared';
 import { allContent } from './content';
 import type { InferenceResult } from './types';
 

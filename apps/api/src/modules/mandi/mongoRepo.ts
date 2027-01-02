@@ -1,6 +1,6 @@
 import mongoose, { Schema, type QueryFilter } from 'mongoose';
-import { MANUAL_SOURCE } from '@agrixore/shared';
-import type { AdminCommodityDto, AdminMarketDto, AdminPriceDto, CommodityDto, Lang2, MandiPriceDto, MarketDto } from '@agrixore/shared';
+import { MANUAL_SOURCE } from '@agrixor/shared';
+import type { AdminCommodityDto, AdminMarketDto, AdminPriceDto, CommodityDto, Lang2, MandiPriceDto, MarketDto } from '@agrixor/shared';
 import { mongoIsReady } from '../../db/connect';
 import type { AdminPriceFilter, CommodityRecord, DeleteResult, MandiAdminRepo, MandiCatalogRepo, ManualPriceRow, MarketRecord } from '../admin/priceRepo';
 import type { MandiImportRepo, MandiRepo, PriceQuery } from './repo';

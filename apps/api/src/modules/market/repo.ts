@@ -1,4 +1,4 @@
-import type { AdCategory, AdKind, AdPriceUnit, ReportReason } from '@agrixore/shared';
+import type { AdCategory, AdKind, AdPriceUnit, ReportReason } from '@agrixor/shared';
 
 export interface FarmerRecord {
   id: string;

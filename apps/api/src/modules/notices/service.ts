@@ -1,4 +1,4 @@
-import { todayInPakistan, type AdminNoticeDto, type NoticeDto, type NoticeInput, type NoticeStatus } from '@agrixore/shared';
+import { todayInPakistan, type AdminNoticeDto, type NoticeDto, type NoticeInput, type NoticeStatus } from '@agrixor/shared';
 import { notFoundError } from '../admin/errors';
 import type { NoticeRepo } from './repo';
 

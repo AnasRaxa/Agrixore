@@ -1,4 +1,4 @@
-import { AD_LIMITS } from '@agrixore/shared';
+import { AD_LIMITS } from '@agrixor/shared';
 import { decodeImage, resizeToBlob } from '../../lib/image';
 
 export interface PreparedPhoto { blob: Blob; base64: string; url: string }

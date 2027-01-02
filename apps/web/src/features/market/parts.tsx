@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ImageOff } from 'lucide-react';
-import { DISTRICTS, type AdDto, type Lang } from '@agrixore/shared';
+import { DISTRICTS, type AdDto, type Lang } from '@agrixor/shared';
 import { useSettings } from '../../db/settings';
 import { cn } from '../../lib/cn';
 import { formatDate, formatNumber, todayInKarachi } from '../../lib/format';

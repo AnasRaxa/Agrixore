@@ -3,7 +3,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useMutation } from '@tanstack/react-query';
 import { ChevronLeft, LogOut, Trash2, WifiOff } from 'lucide-react';
-import { AD_LIMITS, DISTRICTS, formatPakPhone, normalizePakPhone, type FarmerAccountDto } from '@agrixore/shared';
+import { AD_LIMITS, DISTRICTS, formatPakPhone, normalizePakPhone, type FarmerAccountDto } from '@agrixor/shared';
 import { Button } from '../../components/Button';
 import { Chip } from '../../components/Chip';
 import { Notice } from '../../components/Notice';

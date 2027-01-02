@@ -8,7 +8,7 @@ export function healthRouter(deps: { repo: MandiRepo }): Router {
   /** Liveness: the process is up. */
   router.get('/', (_req, res) => {
     res.set('Cache-Control', 'no-store');
-    ok(res, { status: 'ok', service: 'agrixore-api', uptimeSeconds: Math.round(process.uptime()), time: new Date().toISOString() });
+    ok(res, { status: 'ok', service: 'agrixor-api', uptimeSeconds: Math.round(process.uptime()), time: new Date().toISOString() });
   });
 
   /** Readiness: the data store can answer. Hosting platforms use this to decide when to send traffic. */

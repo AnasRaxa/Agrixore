@@ -1,4 +1,4 @@
-"""Evaluate the shipped Agrixore model the way the app uses it.
+"""Evaluate the shipped Agrixor model the way the app uses it.
 
 Usage: python -I ml/scripts/field_eval.py <repo_root> <images_dir> <out_json>   (photos: ml/scripts/fetch_field_test.py)
 

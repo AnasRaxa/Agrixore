@@ -1,4 +1,4 @@
-import { MANDI_UNIT, per100kgToPerMaund, type Lang2, type MandiPriceDto } from '@agrixore/shared';
+import { MANDI_UNIT, per100kgToPerMaund, type Lang2, type MandiPriceDto } from '@agrixor/shared';
 import type { MandiCatalogRepo } from '../admin/priceRepo';
 import type { MandiImportRepo } from './repo';
 

@@ -1,4 +1,4 @@
-import type { AdminRole } from '@agrixore/shared';
+import type { AdminRole } from '@agrixor/shared';
 
 export interface AdminUser {
   id: string;
@@ -7,7 +7,7 @@ export interface AdminUser {
   role: AdminRole;
 }
 
-/** Admin accounts. There is no public sign-up: accounts are created with `pnpm --filter @agrixore/api admin:create`. */
+/** Admin accounts. There is no public sign-up: accounts are created with `pnpm --filter @agrixor/api admin:create`. */
 export interface AdminUserRepo {
   findByEmail(email: string): Promise<AdminUser | null>;
   findById(id: string): Promise<AdminUser | null>;

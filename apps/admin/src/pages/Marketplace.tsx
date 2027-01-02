@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Check, Flag, Trash2, X } from 'lucide-react';
 import { useState } from 'react';
-import { AD_LIMITS, type AdminAdDto } from '@agrixore/shared';
+import { AD_LIMITS, type AdminAdDto } from '@agrixor/shared';
 import { AD_VIEWS, ApiError, api, photoUrl, type AdView } from '../api';
 import { districtLabel } from '../catalog';
 import { Button, Card, Notice, Spinner, inputClass } from '../components/ui';

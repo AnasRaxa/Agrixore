@@ -1,5 +1,5 @@
 {
-  "model_name": "Agrixore MobileNetV3-Small",
+  "model_name": "Agrixor MobileNetV3-Small",
   "model_file": "model.onnx",
   "input_name": "images",
   "output_name": "logits",

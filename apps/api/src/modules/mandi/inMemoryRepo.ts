@@ -1,5 +1,5 @@
-import { MANUAL_SOURCE } from '@agrixore/shared';
-import type { AdminCommodityDto, AdminMarketDto, AdminPriceDto, CommodityDto, MandiPriceDto, MarketDto } from '@agrixore/shared';
+import { MANUAL_SOURCE } from '@agrixor/shared';
+import type { AdminCommodityDto, AdminMarketDto, AdminPriceDto, CommodityDto, MandiPriceDto, MarketDto } from '@agrixor/shared';
 import type { AdminPriceFilter, CommodityRecord, DeleteResult, MandiAdminRepo, MandiCatalogRepo, ManualPriceRow, MarketRecord } from '../admin/priceRepo';
 import type { MandiData } from './seed';
 import type { MandiImportRepo, MandiRepo, PriceQuery } from './repo';

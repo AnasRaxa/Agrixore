@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { AlertTriangle, Eye, EyeOff, Pencil, Plus, ShieldAlert, Trash2 } from 'lucide-react';
 import { useRef, useState } from 'react';
-import { DISTRICTS, NOTICE_LIMITS, NOTICE_LINKS, NOTICE_TYPES, PROVINCES, addDays, todayInPakistan, type AdminNoticeDto, type NoticeInput, type NoticeLink, type NoticeType, type ProvinceId } from '@agrixore/shared';
+import { DISTRICTS, NOTICE_LIMITS, NOTICE_LINKS, NOTICE_TYPES, PROVINCES, addDays, todayInPakistan, type AdminNoticeDto, type NoticeInput, type NoticeLink, type NoticeType, type ProvinceId } from '@agrixor/shared';
 import { api } from '../api';
 import { useCommodities } from '../catalog';
 import { FieldError, fieldErrors, formError } from '../components/CatalogForm';

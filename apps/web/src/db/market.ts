@@ -1,4 +1,4 @@
-import type { AdContactDto, AdDto, FarmerAccountDto, MyAdDto } from '@agrixore/shared';
+import type { AdContactDto, AdDto, FarmerAccountDto, MyAdDto } from '@agrixor/shared';
 import { db, type AccountRecord } from './db';
 
 /** The marketplace sign-in kept on this phone. */

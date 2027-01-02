@@ -55,7 +55,7 @@ describe('admin sign-in', () => {
   });
   it('rejects a forged or garbage session cookie', async () => {
     const { app } = await buildAdminApp();
-    expect((await request(app).get('/api/v1/admin/auth/me').set('Cookie', 'agrixore_admin=garbage')).status).toBe(401);
+    expect((await request(app).get('/api/v1/admin/auth/me').set('Cookie', 'agrixor_admin=garbage')).status).toBe(401);
   });
   it('slows down repeated wrong passwords', async () => {
     const { app } = await buildAdminApp();
@@ -286,7 +286,7 @@ describe('cross-site protection', () => {
 describe('serving the admin dashboard', () => {
   function adminDir() {
     const dir = mkdtempSync(join(tmpdir(), 'admin-'));
-    writeFileSync(join(dir, 'index.html'), '<!doctype html><title>Agrixore Admin</title><div id="root"></div>');
+    writeFileSync(join(dir, 'index.html'), '<!doctype html><title>Agrixor Admin</title><div id="root"></div>');
     mkdirSync(join(dir, 'assets'));
     writeFileSync(join(dir, 'assets', 'app.js'), 'console.log("hi")');
     return dir;
@@ -298,7 +298,7 @@ describe('serving the admin dashboard', () => {
     for (const path of ['/admin/', '/admin/prices', '/admin/prices/anything']) {
       const res = await request(app).get(path);
       expect(res.status, path).toBe(200);
-      expect(res.text).toContain('Agrixore Admin');
+      expect(res.text).toContain('Agrixor Admin');
     }
     const asset = await request(app).get('/admin/assets/app.js');
     expect(asset.status).toBe(200);

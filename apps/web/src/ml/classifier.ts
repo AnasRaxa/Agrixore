@@ -1,4 +1,4 @@
-import type { CropChoice, Prediction } from '@agrixore/shared';
+import type { CropChoice, Prediction } from '@agrixor/shared';
 import { checkCrop } from './cropCheck';
 import { demoClassify } from './demo';
 import { cropProbabilities, predictionsFor } from './postprocess';

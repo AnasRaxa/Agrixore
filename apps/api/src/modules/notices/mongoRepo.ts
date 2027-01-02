@@ -1,5 +1,5 @@
 import mongoose, { Schema } from 'mongoose';
-import { NOTICE_LINKS, NOTICE_TYPES, PROVINCE_IDS, type AdminNoticeDto, type NoticeDto, type NoticeInput, type NoticeStatus } from '@agrixore/shared';
+import { NOTICE_LINKS, NOTICE_TYPES, PROVINCE_IDS, type AdminNoticeDto, type NoticeDto, type NoticeInput, type NoticeStatus } from '@agrixor/shared';
 import { MAX_PUBLIC_NOTICES, toPublic, type NoticeRepo } from './repo';
 
 interface NoticeDoc extends Omit<AdminNoticeDto, 'id' | 'publishedAt' | 'createdAt' | 'updatedAt'> {

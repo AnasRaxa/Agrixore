@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { DISTRICT_IDS, MANDI_UNITS, MAX_BATCH, MAX_NAME_LENGTH, isRealDate, validatePriceValues } from '@agrixore/shared';
+import { DISTRICT_IDS, MANDI_UNITS, MAX_BATCH, MAX_NAME_LENGTH, isRealDate, validatePriceValues } from '@agrixor/shared';
 
 /** An empty form field (?commodity=) means "no filter". */
 const optional = <T extends z.ZodType>(schema: T) => z.preprocess((v) => (v === '' ? undefined : v), schema.optional());

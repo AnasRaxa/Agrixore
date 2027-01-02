@@ -1,4 +1,4 @@
-# CLAUDE.md — Instructions for AI coding tools (Agrixore)
+# CLAUDE.md — Instructions for AI coding tools (Agrixor)
 
 > **Status (January 2027):** the repository exists and now includes farmer accounts, a marketplace and a community. Where older text below says these are out of scope or not built, this note and the code take priority.
 
@@ -6,7 +6,7 @@ This file is read automatically by Claude Code and is also intended for other AI
 
 ## 1. What this project is
 
-**Agrixore** is an offline-first **PWA** for farmers in Pakistan. Main features: on-device crop disease detection (corn, wheat, cotton), weather with irrigation advice, mandi (market) prices, and Urdu (RTL) + English. It is a solo Final Year Project (FYP) built by **Anas** with AI assistance.
+**Agrixor** is an offline-first **PWA** for farmers in Pakistan. Main features: on-device crop disease detection (corn, wheat, cotton), weather with irrigation advice, mandi (market) prices, and Urdu (RTL) + English. It is a solo Final Year Project (FYP) built by **Anas** with AI assistance.
 
 **Read these before any non-trivial work, and treat them as the source of truth:**
 - `PRODUCT.md` — what to build, feature IDs, acceptance criteria, phases

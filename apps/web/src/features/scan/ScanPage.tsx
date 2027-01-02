@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Camera, Hand, Image as ImageIcon, Maximize, ShieldCheck, Sun } from 'lucide-react';
-import { CROPS, type CropChoice } from '@agrixore/shared';
+import { CROPS, type CropChoice } from '@agrixor/shared';
 import { Button } from '../../components/Button';
 import { Chip } from '../../components/Chip';
 import { Notice } from '../../components/Notice';

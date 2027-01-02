@@ -1,17 +1,17 @@
 {
-  "name": "agrixore",
+  "name": "agrixor",
   "private": true,
   "version": "0.1.0",
-  "description": "Agrixore — offline-first PWA for farmers (disease detection, weather, mandi prices)",
+  "description": "Agrixor — offline-first PWA for farmers (disease detection, weather, mandi prices)",
   "packageManager": "pnpm@12.10.1",
   "engines": {
     "node": ">=22"
   },
   "scripts": {
-    "dev": "pnpm -r --parallel --filter @agrixore/web --filter @agrixore/api dev",
-    "dev:web": "pnpm --filter @agrixore/web dev",
-    "dev:api": "pnpm --filter @agrixore/api dev",
-    "dev:admin": "pnpm --filter @agrixore/admin dev",
+    "dev": "pnpm -r --parallel --filter @agrixor/web --filter @agrixor/api dev",
+    "dev:web": "pnpm --filter @agrixor/web dev",
+    "dev:api": "pnpm --filter @agrixor/api dev",
+    "dev:admin": "pnpm --filter @agrixor/admin dev",
     "lint": "pnpm -r --if-present lint",
     "typecheck": "pnpm -r --if-present typecheck",
     "test": "pnpm -r --if-present test",

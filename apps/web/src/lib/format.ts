@@ -1,4 +1,4 @@
-import type { Lang } from '@agrixore/shared';
+import type { Lang } from '@agrixor/shared';
 
 /** Western digits are used in both languages by default (PRODUCT.md F-I18N-01). */
 const LOCALES: Record<Lang, string> = { en: 'en-GB', ur: 'ur-PK-u-nu-latn' };

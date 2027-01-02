@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { CloudOff, Droplets, MapPin, RefreshCw, Thermometer, TriangleAlert, Wind } from 'lucide-react';
-import { STALE_AFTER_HOURS } from '@agrixore/shared';
+import { STALE_AFTER_HOURS } from '@agrixor/shared';
 import { buttonClass } from '../../components/Button';
 import { Notice } from '../../components/Notice';
 import { WeatherIcon } from '../../components/WeatherIcon';

@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import type { CropChoice, CropId, Lang } from '@agrixore/shared';
+import type { CropChoice, CropId, Lang } from '@agrixor/shared';
 import { db } from './db';
 import { i18n } from '../i18n';
 import { newId } from '../lib/id';

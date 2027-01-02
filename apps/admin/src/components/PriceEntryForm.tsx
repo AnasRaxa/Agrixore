@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Check, History as HistoryIcon } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { todayInPakistan, type AdminCommodityDto, type AdminMarketDto, type AdminPriceDto, type PriceInput } from '@agrixore/shared';
+import { todayInPakistan, type AdminCommodityDto, type AdminMarketDto, type AdminPriceDto, type PriceInput } from '@agrixor/shared';
 import { ApiError, api } from '../api';
 import { districtLabel, marketsByDistrict, unitLabel, useCommodities, useMarkets } from '../catalog';
 import { draftFromPrevious, draftFromRecords, fillBlanks, isBlank, rowOf, rowsEqual, toBatch, type Draft, type RowDraft } from '../lib/entry';

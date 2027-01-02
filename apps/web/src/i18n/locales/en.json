@@ -1,6 +1,6 @@
 {
   "app": {
-    "name": "Agrixore",
+    "name": "Agrixor",
     "tagline": "Your pocket farming assistant"
   },
   "nav": {
@@ -133,7 +133,7 @@
     "confirmDelete": "Delete this scan?",
     "notFound": "This scan was not found.",
     "callHelpline": "Call Punjab agriculture helpline",
-    "shareText": "Agrixore: {{crop}}, {{headline}} ({{percent}}% sure). Advisory only.",
+    "shareText": "Agrixor: {{crop}}, {{headline}} ({{percent}}% sure). Advisory only.",
     "model": "Model {{version}}",
     "experimentalTitle": "Experimental model",
     "experimentalBody": "This model was trained on public photos and has not been tested on real farms yet. Use it as a guide and confirm with an expert.",
@@ -286,7 +286,7 @@
     "modelDemo": "Not installed (demo mode)",
     "modelInstalled": "Version {{version}}",
     "weatherCredit": "Weather data: Open-Meteo.com",
-    "disclaimer": "Agrixore gives advisory information only. It does not replace an agriculture expert.",
+    "disclaimer": "Agrixor gives advisory information only. It does not replace an agriculture expert.",
     "modelExperimental": "Version {{version}} (experimental)",
     "storage": {
       "unavailable": "This browser does not show storage details.",
@@ -302,13 +302,13 @@
     },
     "contentVersion": "Advice content version {{version}} ({{reviewed}} of {{total}} topics reviewed by an expert)",
     "sources": "Data sources",
-    "pricesCredit": "Mandi prices: AMIS Punjab (Agriculture Marketing Information Service, Government of Punjab), and prices entered by the Agrixore team.",
+    "pricesCredit": "Mandi prices: AMIS Punjab (Agriculture Marketing Information Service, Government of Punjab), and prices entered by the Agrixor team.",
     "modelDataCredit": "The disease model was trained on these public photo collections:",
     "licenses": "Open-source licenses",
-    "licensesIntro": "Agrixore is built with these open-source libraries and fonts. Thank you to their authors."
+    "licensesIntro": "Agrixor is built with these open-source libraries and fonts. Thank you to their authors."
   },
   "install": {
-    "title": "Install Agrixore",
+    "title": "Install Agrixor",
     "body": "Add it to your home screen to open it quickly and use it without internet.",
     "action": "Install",
     "dismiss": "Not now"
@@ -381,7 +381,7 @@
     "loading": "Loading ads…",
     "empty": "No ads yet. Be the first to post one.",
     "noMatch": "No ads match your search.",
-    "checkedNote": "Every ad is checked by the Agrixore team before it is shown. Agrixore does not sell anything itself and does not check the sellers.",
+    "checkedNote": "Every ad is checked by the Agrixor team before it is shown. Agrixor does not sell anything itself and does not check the sellers.",
     "price": "Rs {{amount}} {{unit}}",
     "away": "about {{km}} km away",
     "negotiable": "Price can be discussed",
@@ -391,7 +391,7 @@
     "showNumber": "Show phone number",
     "call": "Call",
     "whatsapp": "WhatsApp",
-    "whatsappHello": "Assalam o Alaikum. I saw your ad on Agrixore: {{title}}",
+    "whatsappHello": "Assalam o Alaikum. I saw your ad on Agrixor: {{title}}",
     "contactOffline": "Connect to the internet to see the number.",
     "adOffline": "This ad is not saved on this phone. Connect to the internet to open it.",
     "yourAd": "This is your ad.",
@@ -407,7 +407,7 @@
       "why": "What is wrong with this ad?",
       "note": "More details (optional)",
       "send": "Send report",
-      "thanks": "Thank you. The Agrixore team will check this ad.",
+      "thanks": "Thank you. The Agrixor team will check this ad.",
       "signIn": "Sign in to report an ad.",
       "reasons": {
         "scam": "It looks like a scam",
@@ -446,25 +446,25 @@
       "hidden": "Hidden for checking"
     },
     "statusHelp": {
-      "pending": "The Agrixore team will check it soon. It is shown after that.",
+      "pending": "The Agrixor team will check it soon. It is shown after that.",
       "live": "Farmers can see it until {{date}}.",
       "rejected": "Edit it and send it again, or delete it.",
       "closed": "Farmers no longer see it.",
       "expired": "Its time is over. Renew it to show it again.",
-      "hidden": "Some farmers reported it. The Agrixore team will check it."
+      "hidden": "Some farmers reported it. The Agrixor team will check it."
     },
     "rejectReason": "Reason: {{reason}}",
     "edit": "Edit",
     "renew": "Show again",
     "markSold": "Mark as sold",
     "deleteConfirm": "Delete the ad \"{{title}}\"? This cannot be undone.",
-    "sent": "Your ad was sent. It will be shown after the Agrixore team checks it.",
+    "sent": "Your ad was sent. It will be shown after the Agrixor team checks it.",
     "myOffline": "You are offline. Showing your ads as saved on this phone. Changes need internet.",
     "noAdsYet": "You have no ads yet.",
     "form": {
       "newTitle": "Post an ad",
       "editTitle": "Edit ad",
-      "rules": "The Agrixore team checks every ad before farmers see it. Use a real photo and a fair price.",
+      "rules": "The Agrixor team checks every ad before farmers see it. Use a real photo and a fair price.",
       "recheck": "After you save, the ad is checked again before it is shown.",
       "category": "What are you selling?",
       "notAllowed": "Pesticides and medicines are not allowed.",
@@ -511,7 +511,7 @@
       "phoneNote": "Buyers see this number only when they tap \"Show phone number\" on your ad.",
       "passwordNote": "At least {{min}} letters or numbers. Remember it: there is no SMS reset yet.",
       "create": "Create account",
-      "forgot": "Forgot your password? Ask the Agrixore team. They will call your number to check it is you, then give you a new one.",
+      "forgot": "Forgot your password? Ask the Agrixor team. They will call your number to check it is you, then give you a new one.",
       "offline": "You are offline. Connect to the internet to sign in.",
       "edit": "Change your details",
       "saved": "Saved.",
@@ -525,7 +525,7 @@
       "rateLimited": "Too many tries. Please wait a few minutes.",
       "phoneTaken": "This number already has an account. Sign in instead.",
       "credentials": "The phone number or password is not correct.",
-      "blocked": "This account has been blocked. Ask the Agrixore team.",
+      "blocked": "This account has been blocked. Ask the Agrixor team.",
       "tooManyAds": "You can have up to 10 ads at a time. Close or delete an old ad first.",
       "notFound": "This ad is not available any more.",
       "signedOut": "Please sign in again.",
@@ -584,7 +584,7 @@
       "open": "Report this post",
       "why": "What is wrong with this post?",
       "send": "Send report",
-      "thanks": "Thank you. The Agrixore team will check this post.",
+      "thanks": "Thank you. The Agrixor team will check this post.",
       "signIn": "Sign in to report a post.",
       "reasons": {
         "spam": "Spam or advertising",

@@ -1,4 +1,4 @@
-import type { AdminProfile } from '@agrixore/shared';
+import type { AdminProfile } from '@agrixor/shared';
 import { dummyHash, verifyPassword } from '../../lib/password';
 import type { Sessions } from '../../lib/session';
 import type { AdminUser, AdminUserRepo } from './userRepo';

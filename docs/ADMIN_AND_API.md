@@ -16,7 +16,7 @@ Manual prices are stored like any other price (`source: "manual"`, `sample: fals
 ```bash
 pnpm install
 cp apps/api/.env.example apps/api/.env      # then set JWT_SECRET and the ADMIN_DEV_* lines (see the file)
-pnpm --filter @agrixore/admin build         # builds the dashboard so the API can serve it
+pnpm --filter @agrixor/admin build         # builds the dashboard so the API can serve it
 pnpm dev:api                                # API on http://localhost:4000, dashboard at http://localhost:4000/admin/
 ```
 
@@ -30,8 +30,8 @@ To see the prices in the farmer app: `echo "VITE_API_BASE_URL=http://localhost:4
 Put a MongoDB connection string in `MONGODB_URI` (a free Atlas cluster, or `docker run -p 27017:27017 mongo:8`). Now prices persist, and admin accounts are real:
 
 ```bash
-pnpm --filter @agrixore/api admin:create    # asks for an email and a password (12+ characters)
-pnpm --filter @agrixore/api admin:create -- --reset-password
+pnpm --filter @agrixor/api admin:create    # asks for an email and a password (12+ characters)
+pnpm --filter @agrixor/api admin:create -- --reset-password
 ```
 
 There is no public sign-up, and `ADMIN_DEV_*` is refused when a database or production mode is used.
@@ -49,7 +49,7 @@ There is no public sign-up, and `ADMIN_DEV_*` is refused when a database or prod
 
 The API and the dashboard are deployed with the farmer app, on the same Vercel project: the API runs as a function at `/api/*` and the dashboard is served at `/admin/`. Settings (`MONGODB_URI`, `JWT_SECRET`, `CORS_ORIGINS`), Atlas network access and the first admin account: see [`DEPLOYMENT.md`](DEPLOYMENT.md).
 
-The API can still run as a long-lived Node server elsewhere (`pnpm --filter @agrixore/api build && pnpm --filter @agrixore/api start`, health check `/api/v1/health/ready`); it then serves the built dashboard itself.
+The API can still run as a long-lived Node server elsewhere (`pnpm --filter @agrixor/api build && pnpm --filter @agrixor/api start`, health check `/api/v1/health/ready`); it then serves the built dashboard itself.
 
 ## Security design
 
@@ -87,15 +87,15 @@ Success: `{ "data": ..., "meta": ... }`. Error: `{ "error": { "code", "message",
 ## Tests
 
 ```bash
-pnpm --filter @agrixore/api test            # no database needed
-TEST_MONGODB_URI=mongodb://127.0.0.1:27017/agrixore_test pnpm --filter @agrixore/api test   # also runs the real-database tests
+pnpm --filter @agrixor/api test            # no database needed
+TEST_MONGODB_URI=mongodb://127.0.0.1:27017/agrixor_test pnpm --filter @agrixor/api test   # also runs the real-database tests
 ```
 
 The second form **empties the price collection** of that database, so use a throwaway one. The in-memory and MongoDB repositories run the same behaviour tests, so they cannot drift apart.
 
 ## Troubleshooting
 
-- *Dashboard cannot sign in:* `JWT_SECRET` is not set (the API answers 404 for `/api/v1/admin`), or no admin account exists yet (`admin:create`). Locally, `/admin/` on port 4000 shows 404 until the dashboard is built (`pnpm --filter @agrixore/admin build`).
+- *Dashboard cannot sign in:* `JWT_SECRET` is not set (the API answers 404 for `/api/v1/admin`), or no admin account exists yet (`admin:create`). Locally, `/admin/` on port 4000 shows 404 until the dashboard is built (`pnpm --filter @agrixor/admin build`).
 - *The API will not start:* it validates its settings on startup and prints which one is wrong.
 - *Farmer app shows no prices:* the API is not set up yet (`/api/v1/health/ready` answers 503), or, in local development, `VITE_API_BASE_URL` is not set.
 - *Cannot sign in after many wrong passwords:* wait 15 minutes.

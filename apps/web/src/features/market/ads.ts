@@ -1,4 +1,4 @@
-import { DISTRICTS, type AdCategory, type AdDto, type AdKind } from '@agrixore/shared';
+import { DISTRICTS, type AdCategory, type AdDto, type AdKind } from '@agrixor/shared';
 import { distanceKm } from '../../lib/locations';
 
 export interface Origin { lat: number; lon: number }

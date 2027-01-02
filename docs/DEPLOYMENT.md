@@ -1,4 +1,4 @@
-# Deploying Agrixore (Vercel + GitHub Actions)
+# Deploying Agrixor (Vercel + GitHub Actions)
 
 One Vercel project (`agrixore-web`) serves everything from one address:
 
@@ -37,7 +37,7 @@ Set them for **Production** (and Preview, if previews should have a working API)
 ### MongoDB Atlas
 
 - **Network Access:** Vercel functions have no fixed IP address, so allow access from anywhere (`0.0.0.0/0`). The database user's password protects it.
-- **First admin:** on a computer, put the Atlas string in `apps/api/.env` (`MONGODB_URI=...`) and run `pnpm --filter @agrixore/api admin:create`. Then sign in at `https://agrixore-web.vercel.app/admin/`.
+- **First admin:** on a computer, put the Atlas string in `apps/api/.env` (`MONGODB_URI=...`) and run `pnpm --filter @agrixor/api admin:create`. Then sign in at `https://agrixore-web.vercel.app/admin/`.
 - On its first start the API adds the default crops and the AMIS Punjab prices that ship with the code (see `apps/api/src/modules/mandi/bundled.ts`). It never overwrites anything an admin saved.
 
 ### Check after deploying
@@ -49,7 +49,7 @@ curl https://agrixore-web.vercel.app/api/v1/mandi/prices/latest
 
 ## One-time project setup (already done for `agrixore-web`)
 
-1. **Create the Vercel project** (Vercel dashboard > Add New > Project > import `AnasRaxa/Agrixore`).
+1. **Create the Vercel project** (Vercel dashboard > Add New > Project > import `AnasRaxa/Agrixor`).
    - Framework Preset: **Other**
    - Root Directory: leave **empty** (repo root). The build needs every workspace.
    - Build settings are read from `vercel.json`; no need to fill them in.

@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useMutation } from '@tanstack/react-query';
 import { ChevronLeft, Flag, Heart, Send, Share2, Trash2, WifiOff } from 'lucide-react';
-import { COMMUNITY_LIMITS, POST_REPORT_REASONS, type CommentDto, type PostDetailDto, type PostReportReason } from '@agrixore/shared';
+import { COMMUNITY_LIMITS, POST_REPORT_REASONS, type CommentDto, type PostDetailDto, type PostReportReason } from '@agrixor/shared';
 import { Button } from '../../components/Button';
 import { Notice } from '../../components/Notice';
 import { useSettings } from '../../db/settings';

@@ -1,7 +1,7 @@
 import { useMutation } from '@tanstack/react-query';
 import { Eye, EyeOff, Pencil, Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
-import { MANDI_UNIT, type AdminCommodityDto, type CommodityInput, type MandiUnit } from '@agrixore/shared';
+import { MANDI_UNIT, type AdminCommodityDto, type CommodityInput, type MandiUnit } from '@agrixor/shared';
 import { api } from '../api';
 import { MANDI_UNITS, UNIT_LABEL, unitLabel, useCommodities, useRefreshCatalog } from '../catalog';
 import { FieldError, NameFields, StatusBadge, fieldErrors, formError } from '../components/CatalogForm';

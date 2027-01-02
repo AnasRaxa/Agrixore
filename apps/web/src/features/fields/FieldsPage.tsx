@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useTranslation } from 'react-i18next';
-import { CROPS } from '@agrixore/shared';
+import { CROPS } from '@agrixor/shared';
 import { Button } from '../../components/Button';
 import { db, type FieldRecord } from '../../db/db';
 import { todayInKarachi } from '../../lib/format';

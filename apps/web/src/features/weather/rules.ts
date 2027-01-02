@@ -1,4 +1,4 @@
-import { ALERT_THRESHOLDS, IRRIGATION_THRESHOLDS } from '@agrixore/shared';
+import { ALERT_THRESHOLDS, IRRIGATION_THRESHOLDS } from '@agrixor/shared';
 import { todayInKarachi } from '../../lib/format';
 import type { ConditionKey, DailyForecast, IrrigationAdvice, WeatherAlert } from './types';
 

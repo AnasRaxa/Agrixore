@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { PostDto } from '@agrixore/shared';
+import type { PostDto } from '@agrixor/shared';
 import { filterPosts } from './posts';
 
 /** Test data only. */

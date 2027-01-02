@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ImagePlus, X } from 'lucide-react';
-import { AD_LIMITS } from '@agrixore/shared';
+import { AD_LIMITS } from '@agrixor/shared';
 import { Notice } from '../../components/Notice';
 import { photoUrl } from './api';
 import { preparePhoto, type PreparedPhoto } from './photos';

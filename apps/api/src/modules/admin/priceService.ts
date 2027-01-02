@@ -1,4 +1,4 @@
-import { addDays, todayInPakistan, type AdminPriceDto, type PriceInput, type PriceSummary } from '@agrixore/shared';
+import { addDays, todayInPakistan, type AdminPriceDto, type PriceInput, type PriceSummary } from '@agrixor/shared';
 import { notFoundError, validationFailed } from './errors';
 import type { AdminPriceFilter, MandiAdminRepo, MandiCatalogRepo, ManualPriceRow } from './priceRepo';
 

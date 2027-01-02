@@ -1,4 +1,4 @@
-import { CROPS, type CropChoice, type CropId } from '@agrixore/shared';
+import { CROPS, type CropChoice, type CropId } from '@agrixor/shared';
 import type { CropHeadThresholds, CropProbabilities } from './types';
 
 /**

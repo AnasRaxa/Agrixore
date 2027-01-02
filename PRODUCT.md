@@ -1,10 +1,10 @@
-# Agrixore — Product Requirements (PRODUCT.md)
+# Agrixor — Product Requirements (PRODUCT.md)
 
 > **Status (January 2027):** the repository exists and now includes farmer accounts, a marketplace and a community. Where older text below says these are out of scope or not built, this note and the code take priority.
 
 > **Status:** Draft v1.0 · **Owner:** Anas (solo developer, final-year BSCS FYP) · **Last updated:** 2026-10-08
 >
-> **Purpose of this file:** the single source of truth for **WHAT** Agrixore is and what it must do.
+> **Purpose of this file:** the single source of truth for **WHAT** Agrixor is and what it must do.
 > `ARCHITECTURE.md` explains **HOW** it is built. `CLAUDE.md` holds the **rules** for AI coding tools.
 > If these documents disagree, stop and ask the owner; do not guess.
 
@@ -21,13 +21,13 @@
 
 ## 1. Product summary
 
-**Agrixore** is an **offline-first Progressive Web App (PWA)** that works as a pocket farming assistant for farmers in Pakistan. A farmer points the phone at a crop leaf and gets an instant on-device disease diagnosis with practical treatment steps. The app also gives local weather with irrigation advice and daily market (mandi) prices. It is available in **Urdu (primary, right-to-left)** and **English**.
+**Agrixor** is an **offline-first Progressive Web App (PWA)** that works as a pocket farming assistant for farmers in Pakistan. A farmer points the phone at a crop leaf and gets an instant on-device disease diagnosis with practical treatment steps. The app also gives local weather with irrigation advice and daily market (mandi) prices. It is available in **Urdu (primary, right-to-left)** and **English**.
 
 Think of it as a knowledgeable farm assistant who lives in the farmer's phone, keeps working when the signal drops, and speaks the farmer's language.
 
 | Item | Value |
 |---|---|
-| Name | Agrixore |
+| Name | Agrixor |
 | Type | Installable PWA (Android Chrome is the primary target) |
 | Region | Pakistan (Punjab is the first focus) 🟡 |
 | Languages | Urdu (RTL, primary), English ✅ |
@@ -119,7 +119,7 @@ Priority: **M** = must, **S** = should, **C** = could.
 | F-OTA-01 | Over-the-air model and content updates | P3 | S |
 | F-SYNC-01 | Background sync of queued actions | P3 | S |
 | F-DD-20 | Cloud second-opinion model when online and unsure | P3 | C |
-| F-AI-01 | "Ask Agrixore" assistant (grounded in the knowledge base) | P4 | C |
+| F-AI-01 | "Ask Agrixor" assistant (grounded in the knowledge base) | P4 | C |
 | F-TEL-01 | Expert teleconsulting | P4 | C |
 | F-I18N-10 | Punjabi, Saraiki, Pashto | P4 | C |
 
@@ -269,7 +269,7 @@ Threshold values live in a shared constants file and are finalized after calibra
 **Phase 3:** F-MD-20 automated daily ingestion pipeline.
 
 ### 6.6 Sharing `[P1]` — F-SH-01
-- "Share" on a result creates an image (and/or short text) with crop, disease, confidence, top advice, and Agrixore attribution; shared via the Web Share API (with files where supported), falling back to a WhatsApp link with text and a download.
+- "Share" on a result creates an image (and/or short text) with crop, disease, confidence, top advice, and Agrixor attribution; shared via the Web Share API (with files where supported), falling back to a WhatsApp link with text and a download.
 - The shared image never includes GPS or EXIF data.
 
 ### 6.7 My Fields and crop calendar `[P2]`
@@ -301,7 +301,7 @@ Threshold values live in a shared constants file and are finalized after calibra
 - **F-SYNC-01 Background sync:** queued opt-in uploads and alert preferences sync when the connection returns.
 
 ### 6.11 Extensions `[P4]`
-- **F-AI-01 Ask Agrixore:** Claude-powered assistant, Urdu and English, answering only from the reviewed knowledge base plus the user's field context; says "I don't know" and refers to an expert when outside it.
+- **F-AI-01 Ask Agrixor:** Claude-powered assistant, Urdu and English, answering only from the reviewed knowledge base plus the user's field context; says "I don't know" and refers to an expert when outside it.
 - **F-TEL-01 Teleconsulting:** share a scan with an agriculture expert and chat or call. Needs real-time infrastructure and moderation; defer.
 - **F-I18N-10 More languages:** Punjabi, Saraiki, Pashto.
 

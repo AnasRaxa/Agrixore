@@ -1,4 +1,4 @@
-import type { AdminNoticeDto, NoticeDto, NoticeInput, NoticeStatus } from '@agrixore/shared';
+import type { AdminNoticeDto, NoticeDto, NoticeInput, NoticeStatus } from '@agrixor/shared';
 
 /** Most notices sent to farmers at once (newest first). */
 export const MAX_PUBLIC_NOTICES = 200;

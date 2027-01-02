@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Plus, Search, ShieldCheck, ShoppingBasket, UserRound, WifiOff } from 'lucide-react';
-import { AD_CATEGORIES, type AdCategory, type AdKind } from '@agrixore/shared';
+import { AD_CATEGORIES, type AdCategory, type AdKind } from '@agrixor/shared';
 import { buttonClass } from '../../components/Button';
 import { Chip } from '../../components/Chip';
 import { Notice } from '../../components/Notice';

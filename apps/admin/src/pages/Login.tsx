@@ -25,7 +25,7 @@ export function LoginPage() {
       <div className="mb-6 flex items-center gap-3">
         <span className="grid size-11 place-items-center rounded-xl bg-canopy text-white"><Sprout aria-hidden="true" className="size-6" /></span>
         <div>
-          <h1 className="text-2xl font-bold text-canopy">Agrixore Admin</h1>
+          <h1 className="text-2xl font-bold text-canopy">Agrixor Admin</h1>
           <p className="text-sm text-muted">Sign in to manage mandi prices</p>
         </div>
       </div>

@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Eye, EyeOff, Flag, Trash2 } from 'lucide-react';
 import { useState } from 'react';
-import type { AdminPostDto, PostReportReason, PostTopic } from '@agrixore/shared';
+import type { AdminPostDto, PostReportReason, PostTopic } from '@agrixor/shared';
 import { ApiError, POST_VIEWS, api, photoUrl, type PostView } from '../api';
 import { districtLabel } from '../catalog';
 import { Button, Card, Notice, Spinner } from '../components/ui';

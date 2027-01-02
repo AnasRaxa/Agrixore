@@ -1,9 +1,9 @@
 import type { RequestHandler, Response } from 'express';
-import type { AdminProfile } from '@agrixore/shared';
+import type { AdminProfile } from '@agrixor/shared';
 import type { AuthService } from '../modules/admin/authService';
 import { forbidden, unauthorized } from '../modules/admin/errors';
 
-export const SESSION_COOKIE = 'agrixore_admin';
+export const SESSION_COOKIE = 'agrixor_admin';
 /** The cookie is only sent to admin endpoints. */
 export const SESSION_COOKIE_PATH = '/api/v1/admin';
 

@@ -1,4 +1,4 @@
-import type { AdminAdDto, AdminFarmerDto, AdminPostDto, AdminCommodityDto, AdminMarketDto, AdminNoticeDto, AdminPriceDto, AdminProfile, CommodityInput, MarketInput, NoticeInput, PriceInput, PriceSummary } from '@agrixore/shared';
+import type { AdminAdDto, AdminFarmerDto, AdminPostDto, AdminCommodityDto, AdminMarketDto, AdminNoticeDto, AdminPriceDto, AdminProfile, CommodityInput, MarketInput, NoticeInput, PriceInput, PriceSummary } from '@agrixor/shared';
 
 export class ApiError extends Error {
   constructor(

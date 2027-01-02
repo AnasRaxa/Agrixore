@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { CROPS, type CropId, type Lang } from '@agrixore/shared';
+import { CROPS, type CropId, type Lang } from '@agrixor/shared';
 import { Button } from '../../components/Button';
 import { Chip } from '../../components/Chip';
 import { Notice } from '../../components/Notice';

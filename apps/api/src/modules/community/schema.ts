@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { COMMUNITY_LIMITS, DISTRICT_IDS, POST_REPORT_REASONS, POST_TOPICS } from '@agrixore/shared';
+import { COMMUNITY_LIMITS, DISTRICT_IDS, POST_REPORT_REASONS, POST_TOPICS } from '@agrixor/shared';
 import { photoDataSchema } from '../market/schema';
 
 export const postInputSchema = z.object({

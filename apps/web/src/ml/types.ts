@@ -1,4 +1,4 @@
-import type { ClassKind, CropId, Prediction } from '@agrixore/shared';
+import type { ClassKind, CropId, Prediction } from '@agrixor/shared';
 import type { CropCheck } from './cropCheck';
 
 export interface ClassInfo {

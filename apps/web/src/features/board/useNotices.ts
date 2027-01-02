@@ -1,6 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useQuery } from '@tanstack/react-query';
-import { rankNotices, todayInPakistan, type ApiEnvelope, type FarmerArea, type NoticeDto } from '@agrixore/shared';
+import { rankNotices, todayInPakistan, type ApiEnvelope, type FarmerArea, type NoticeDto } from '@agrixor/shared';
 import { noticeRepo } from '../../db/notices';
 import { useSettings } from '../../db/settings';
 import { apiBase } from '../../lib/apiBase';

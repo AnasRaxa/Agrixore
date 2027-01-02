@@ -1,5 +1,5 @@
 import mongoose, { Schema } from 'mongoose';
-import { AD_CATEGORIES, AD_KINDS, ALL_AD_PRICE_UNITS, REPORT_REASONS } from '@agrixore/shared';
+import { AD_CATEGORIES, AD_KINDS, ALL_AD_PRICE_UNITS, REPORT_REASONS } from '@agrixor/shared';
 import type { AdFilter, AdPatch, AdRecord, FarmerPatch, FarmerRecord, MarketRepo } from './repo';
 
 type FarmerDoc = Omit<FarmerRecord, 'id'> & { _id: mongoose.Types.ObjectId };

@@ -1,6 +1,6 @@
 import mongoose from 'mongoose';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import type { NoticeInput } from '@agrixore/shared';
+import type { NoticeInput } from '@agrixor/shared';
 import { InMemoryNoticeRepo } from './inMemoryRepo';
 import { MongoNoticeRepo, NoticeModel } from './mongoRepo';
 import type { NoticeRepo } from './repo';

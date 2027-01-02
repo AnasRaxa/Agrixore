@@ -1,6 +1,6 @@
 import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
-import type { Lang } from '@agrixore/shared';
+import type { Lang } from '@agrixor/shared';
 import en from './locales/en.json';
 import ur from './locales/ur.json';
 

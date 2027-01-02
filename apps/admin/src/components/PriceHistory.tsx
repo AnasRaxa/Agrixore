@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Pencil, Trash2 } from 'lucide-react';
 import { useState } from 'react';
-import type { AdminPriceDto } from '@agrixore/shared';
+import type { AdminPriceDto } from '@agrixor/shared';
 import { api } from '../api';
 import { districtLabel, marketsByDistrict, namesFrom, unitLabel, useCommodities, useMarkets } from '../catalog';
 import { formatDate, formatDateTime, formatPkr } from '../lib/format';

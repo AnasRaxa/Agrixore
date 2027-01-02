@@ -1,6 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import type { CommentDto, PostDetailDto, PostDto, PostInput, PostReportReason } from '@agrixore/shared';
+import type { CommentDto, PostDetailDto, PostDto, PostInput, PostReportReason } from '@agrixor/shared';
 import { communityCacheRepo } from '../../db/community';
 import { accountRepo } from '../../db/market';
 import { hasApi } from '../../lib/apiBase';

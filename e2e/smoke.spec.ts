@@ -12,6 +12,7 @@ test('a field can be added and survives a reload', async ({ page }) => {
   await page.getByLabel('Field name').fill('North field');
   await page.getByLabel('Area').fill('2.5');
   await page.getByRole('button', { name: 'Add field' }).click();
+  await expect(page.getByText('North field')).toBeVisible(); // saved before reloading
   await page.reload();
   await expect(page.getByText('North field')).toBeVisible();
   await page.screenshot({ path: 'test-results/fields-en.png', fullPage: true });

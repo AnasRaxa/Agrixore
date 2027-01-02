@@ -8,5 +8,5 @@ export default defineConfig({
   clean: true,
   sourcemap: true,
   // The shared package is TypeScript source in this monorepo, so bundle it.
-  noExternal: ['@agrixore/shared'],
+  noExternal: ['@agrixor/shared'],
 });

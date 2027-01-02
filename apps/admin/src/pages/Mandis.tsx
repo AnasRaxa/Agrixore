@@ -1,7 +1,7 @@
 import { useMutation } from '@tanstack/react-query';
 import { Eye, EyeOff, Pencil, Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
-import type { AdminMarketDto, MarketInput } from '@agrixore/shared';
+import type { AdminMarketDto, MarketInput } from '@agrixor/shared';
 import { api } from '../api';
 import { DISTRICTS, marketsByDistrict, useMarkets, useRefreshCatalog } from '../catalog';
 import { FieldError, NameFields, StatusBadge, fieldErrors, formError } from '../components/CatalogForm';

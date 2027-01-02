@@ -1,4 +1,4 @@
-import { DISTRICTS, MANDI_UNIT } from '@agrixore/shared';
+import { DISTRICTS, MANDI_UNIT } from '@agrixor/shared';
 import { distanceKm } from '../../lib/locations';
 
 export interface Point { lat: number; lon: number }

@@ -1,4 +1,4 @@
-import { DEFAULT_COMMODITIES, MANDI_UNIT, marketIdFor, slugify, type AdminCommodityDto, type AdminMarketDto, type CommodityInput, type MarketInput } from '@agrixore/shared';
+import { DEFAULT_COMMODITIES, MANDI_UNIT, marketIdFor, slugify, type AdminCommodityDto, type AdminMarketDto, type CommodityInput, type MarketInput } from '@agrixor/shared';
 import { AppError } from '../../lib/errors';
 import { notFoundError, validationFailed } from './errors';
 import type { MandiCatalogRepo } from './priceRepo';

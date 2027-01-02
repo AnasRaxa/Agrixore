@@ -1,4 +1,4 @@
-import { preferRealPrices, type CommodityDto, type MandiPriceDto, type MarketDto } from '@agrixore/shared';
+import { preferRealPrices, type CommodityDto, type MandiPriceDto, type MarketDto } from '@agrixor/shared';
 import type { MandiRepo } from './repo';
 
 export interface PricesInput {

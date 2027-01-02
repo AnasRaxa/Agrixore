@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { DISTRICTS, MANDI_UNITS, type AdminCommodityDto, type AdminMarketDto, type MandiUnit } from '@agrixore/shared';
+import { DISTRICTS, MANDI_UNITS, type AdminCommodityDto, type AdminMarketDto, type MandiUnit } from '@agrixor/shared';
 import { api } from './api';
 
 export const COMMODITIES_KEY = ['catalog', 'commodities'] as const;

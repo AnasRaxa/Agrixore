@@ -1,4 +1,4 @@
-import { DISTRICTS, PROVINCES, addDays, isNoticeActive, type AdminNoticeDto, type NoticeInput, type NoticeType } from '@agrixore/shared';
+import { DISTRICTS, PROVINCES, addDays, isNoticeActive, type AdminNoticeDto, type NoticeInput, type NoticeType } from '@agrixor/shared';
 
 export const NOTICE_TYPE_LABEL: Record<NoticeType, string> = {
   weather: 'Weather warning',

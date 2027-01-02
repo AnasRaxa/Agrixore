@@ -1,4 +1,4 @@
-import type { PostDto, PostTopic } from '@agrixore/shared';
+import type { PostDto, PostTopic } from '@agrixor/shared';
 
 /** What the feed shows: every post, the farmer's own posts, or posts on one topic. */
 export type FeedFilter = PostTopic | 'all' | 'mine';

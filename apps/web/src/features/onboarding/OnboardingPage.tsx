@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Check } from 'lucide-react';
-import { CROPS, type CropId, type Lang } from '@agrixore/shared';
+import { CROPS, type CropId, type Lang } from '@agrixor/shared';
 import { Button } from '../../components/Button';
 import { Chip } from '../../components/Chip';
 import { Logo } from '../../components/Logo';

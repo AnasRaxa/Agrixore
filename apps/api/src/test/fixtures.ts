@@ -1,4 +1,4 @@
-import type { MandiPriceDto } from '@agrixore/shared';
+import type { MandiPriceDto } from '@agrixor/shared';
 import type { MandiData } from '../modules/mandi/seed';
 
 /**

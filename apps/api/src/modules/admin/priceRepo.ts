@@ -1,4 +1,4 @@
-import type { AdminCommodityDto, AdminMarketDto, AdminPriceDto, Lang2 } from '@agrixore/shared';
+import type { AdminCommodityDto, AdminMarketDto, AdminPriceDto, Lang2 } from '@agrixor/shared';
 
 export interface AdminPriceFilter {
   commodityId?: string;

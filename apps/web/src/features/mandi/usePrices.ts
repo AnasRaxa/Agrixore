@@ -1,6 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useQuery } from '@tanstack/react-query';
-import { DEFAULT_COMMODITIES, MANDI_UNIT, type ApiEnvelope, type CommodityDto, type MandiPriceDto, type MarketDto } from '@agrixore/shared';
+import { DEFAULT_COMMODITIES, MANDI_UNIT, type ApiEnvelope, type CommodityDto, type MandiPriceDto, type MarketDto } from '@agrixor/shared';
 import { db } from '../../db/db';
 import { apiBase } from '../../lib/apiBase';
 import { useOnline } from '../../lib/online';

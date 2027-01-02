@@ -1,4 +1,4 @@
-import type { NoticeDto } from '@agrixore/shared';
+import type { NoticeDto } from '@agrixor/shared';
 import { db } from './db';
 
 const KEY = 'all';

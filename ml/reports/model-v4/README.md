@@ -1,6 +1,6 @@
 # Model v4 (MobileNetV3-Small, experimental)
 
-Trained in Google Colab (`ml/notebooks/Agrixore_MobileNetV3_v4.ipynb`). Exported as ONNX and used by the app as `0.4.0-experimental`.
+Trained in Google Colab (`ml/notebooks/Agrixor_MobileNetV3_v4.ipynb`). Exported as ONNX and used by the app as `0.4.0-experimental`.
 
 ## Results (public-dataset test split, 1,024 images)
 

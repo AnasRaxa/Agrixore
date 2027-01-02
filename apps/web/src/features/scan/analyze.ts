@@ -1,4 +1,4 @@
-import { toScanState, type CropChoice } from '@agrixore/shared';
+import { toScanState, type CropChoice } from '@agrixor/shared';
 import { db, type ScanRecord } from '../../db/db';
 import { trimOldImages } from '../../db/scans';
 import { newId } from '../../lib/id';

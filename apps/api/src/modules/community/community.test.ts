@@ -1,7 +1,7 @@
 import type { Express } from 'express';
 import request from 'supertest';
 import { describe, expect, it } from 'vitest';
-import { COMMUNITY_LIMITS } from '@agrixore/shared';
+import { COMMUNITY_LIMITS } from '@agrixor/shared';
 import { NOW, buildAdminApp, signedInAgent } from '../../test/adminHelpers';
 import { fakeJpeg } from '../../test/jpeg';
 import { InMemoryMarketRepo } from '../market/inMemoryRepo';

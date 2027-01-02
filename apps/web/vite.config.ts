@@ -18,8 +18,8 @@ export default defineConfig({
       registerType: 'prompt',
       injectRegister: false,
       manifest: {
-        name: 'Agrixore',
-        short_name: 'Agrixore',
+        name: 'Agrixor',
+        short_name: 'Agrixor',
         description: 'Crop disease detection, weather and mandi prices for farmers. Works offline.',
         start_url: '/',
         scope: '/',

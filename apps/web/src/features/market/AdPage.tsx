@@ -3,7 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useMutation } from '@tanstack/react-query';
 import { ChevronLeft, Flag, MapPin, MessageCircle, Phone, Share2, ShieldAlert } from 'lucide-react';
-import { REPORT_REASONS, formatPakPhone, whatsappUrl, type AdContactDto, type AdDto, type ReportReason } from '@agrixore/shared';
+import { REPORT_REASONS, formatPakPhone, whatsappUrl, type AdContactDto, type AdDto, type ReportReason } from '@agrixor/shared';
 import { Button, buttonClass } from '../../components/Button';
 import { Notice } from '../../components/Notice';
 import { marketCacheRepo } from '../../db/market';

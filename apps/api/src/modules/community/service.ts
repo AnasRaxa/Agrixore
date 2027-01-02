@@ -2,7 +2,7 @@ import { randomBytes } from 'node:crypto';
 import {
   AD_LIMITS, AUTO_HIDE_POST_REPORTS, COMMUNITY_LIMITS,
   type AdminPostDto, type CommentDto, type PostDetailDto, type PostDto, type PostInput, type PostReportReason,
-} from '@agrixore/shared';
+} from '@agrixor/shared';
 import { AppError } from '../../lib/errors';
 import { cleanJpeg } from '../../lib/jpeg';
 import { notFoundError, validationFailed } from '../admin/errors';

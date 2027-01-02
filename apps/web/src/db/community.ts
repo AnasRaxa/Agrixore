@@ -1,4 +1,4 @@
-import type { CommentDto, PostDetailDto, PostDto } from '@agrixore/shared';
+import type { CommentDto, PostDetailDto, PostDto } from '@agrixor/shared';
 import { db } from './db';
 
 const detailKey = (id: string) => `post:${id}`;

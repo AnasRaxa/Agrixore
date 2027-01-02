@@ -3,7 +3,7 @@ import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-route
 import { useTranslation } from 'react-i18next';
 import { useMutation } from '@tanstack/react-query';
 import { ChevronLeft, ShieldCheck, WifiOff } from 'lucide-react';
-import { AD_CATEGORIES, AD_LIMITS, AD_PRICE_UNITS, type AdCategory, type AdInput, type AdKind, type AdPriceUnit, type FarmerAccountDto, type MyAdDto } from '@agrixore/shared';
+import { AD_CATEGORIES, AD_LIMITS, AD_PRICE_UNITS, type AdCategory, type AdInput, type AdKind, type AdPriceUnit, type FarmerAccountDto, type MyAdDto } from '@agrixor/shared';
 import { Button } from '../../components/Button';
 import { Chip } from '../../components/Chip';
 import { Notice } from '../../components/Notice';

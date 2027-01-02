@@ -2,7 +2,7 @@ import { Link, Navigate, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useMutation } from '@tanstack/react-query';
 import { CheckCircle2, ChevronLeft, Pencil, Plus, RefreshCw, Trash2, UserRound, WifiOff } from 'lucide-react';
-import type { MyAdDto } from '@agrixore/shared';
+import type { MyAdDto } from '@agrixor/shared';
 import { Button, buttonClass } from '../../components/Button';
 import { Notice } from '../../components/Notice';
 import { useSettings } from '../../db/settings';

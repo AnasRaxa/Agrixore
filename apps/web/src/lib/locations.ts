@@ -1,4 +1,4 @@
-import { DISTRICTS, type District } from '@agrixore/shared';
+import { DISTRICTS, type District } from '@agrixor/shared';
 import { i18n } from '../i18n';
 
 export type PlaceOption = District;

@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { todayInPakistan, type AdminPriceDto } from '@agrixore/shared';
+import { todayInPakistan, type AdminPriceDto } from '@agrixor/shared';
 import { PriceEntryForm, type Target } from '../components/PriceEntryForm';
 import { PriceHistory } from '../components/PriceHistory';
 

@@ -1,4 +1,4 @@
-import type { DiseaseContent } from '@agrixore/shared';
+import type { DiseaseContent } from '@agrixor/shared';
 
 // Knowledge base is bundled so it works offline (ARCHITECTURE.md section 9).
 const modules = import.meta.glob<DiseaseContent>('../../../../content/diseases/*.json', { eager: true, import: 'default' });

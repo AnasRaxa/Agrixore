@@ -172,7 +172,7 @@ importers:
 
   apps/admin:
     dependencies:
-      '@agrixore/shared':
+      '@agrixor/shared':
         specifier: workspace:*
         version: link:../../packages/shared
       '@fontsource-variable/hanken-grotesk':
@@ -239,7 +239,7 @@ importers:
 
   apps/api:
     dependencies:
-      '@agrixore/shared':
+      '@agrixor/shared':
         specifier: workspace:*
         version: link:../../packages/shared
       cookie-parser:
@@ -318,7 +318,7 @@ importers:
 
   apps/web:
     dependencies:
-      '@agrixore/shared':
+      '@agrixor/shared':
         specifier: workspace:*
         version: link:../../packages/shared
       '@fontsource-variable/hanken-grotesk':

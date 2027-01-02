@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { MapPin } from 'lucide-react';
-import type { AdDto } from '@agrixore/shared';
+import type { AdDto } from '@agrixor/shared';
 import { useSettings } from '../../db/settings';
 import { formatNumber } from '../../lib/format';
 import { AdPhoto, adDate, districtName, usePriceText } from './parts';

@@ -14,7 +14,7 @@ const adminStaticDir = config.adminStaticDir ?? fileURLToPath(new URL('../../adm
 const app = await createRuntime({ ...config, adminStaticDir }, logger);
 
 const server = app.listen(config.port, () => {
-  logger.info({ port: config.port, env: config.env }, 'Agrixore API listening');
+  logger.info({ port: config.port, env: config.env }, 'Agrixor API listening');
 });
 // Fail loudly (for example when the port is already taken by another copy of the API) instead of exiting silently.
 server.on('error', (err: NodeJS.ErrnoException) => {

@@ -1,5 +1,5 @@
 import mongoose, { Schema, type QueryFilter } from 'mongoose';
-import { POST_REPORT_REASONS, POST_TOPICS } from '@agrixore/shared';
+import { POST_REPORT_REASONS, POST_TOPICS } from '@agrixor/shared';
 import type { CommentRecord, CommunityRepo, PostFilter, PostPatch, PostRecord } from './repo';
 
 type PostDoc = Omit<PostRecord, 'id' | 'authorId'> & { _id: mongoose.Types.ObjectId; authorId: mongoose.Types.ObjectId };

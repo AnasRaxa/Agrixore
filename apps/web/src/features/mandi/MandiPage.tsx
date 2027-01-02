@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useTranslation } from 'react-i18next';
-import { MANUAL_SOURCE } from '@agrixore/shared';
+import { MANUAL_SOURCE } from '@agrixor/shared';
 import { Bell, MapPin, Trash2, TrendingUp } from 'lucide-react';
 import { Button } from '../../components/Button';
 import { Chip } from '../../components/Chip';

@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { DISTRICT_IDS, NOTICE_LIMITS, NOTICE_LINKS, NOTICE_TYPES, PROVINCE_IDS, isRealDate } from '@agrixore/shared';
+import { DISTRICT_IDS, NOTICE_LIMITS, NOTICE_LINKS, NOTICE_TYPES, PROVINCE_IDS, isRealDate } from '@agrixor/shared';
 
 const text = (what: string, max: number) => z.string(`Enter the ${what}`).trim().min(1, `Enter the ${what}`).max(max, `Keep the ${what} under ${max} characters`);
 const day = z.string().refine(isRealDate, 'Use a real date in the format YYYY-MM-DD');

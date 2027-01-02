@@ -2,7 +2,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useTranslation } from 'react-i18next';
 import { BadgeCheck, FlaskConical, Phone, Share2, ScanLine, ShieldAlert, Trash2, TriangleAlert, Info, CircleHelp } from 'lucide-react';
-import type { DiseaseContent, ScanState } from '@agrixore/shared';
+import type { DiseaseContent, ScanState } from '@agrixor/shared';
 import { Button, buttonClass } from '../../components/Button';
 import { BlobImage } from '../../components/BlobImage';
 import { Notice } from '../../components/Notice';
@@ -68,7 +68,7 @@ export function ResultPage() {
         </a>
         <Button
           onClick={() =>
-            void shareText(t('result.shareText', { crop: t(`crops.${scan.crop}`), headline, percent }), new File([scan.image], 'agrixore-scan.jpg', { type: scan.image.type || 'image/jpeg' }))
+            void shareText(t('result.shareText', { crop: t(`crops.${scan.crop}`), headline, percent }), new File([scan.image], 'agrixor-scan.jpg', { type: scan.image.type || 'image/jpeg' }))
           }
         >
           <Share2 aria-hidden="true" className="size-5" />

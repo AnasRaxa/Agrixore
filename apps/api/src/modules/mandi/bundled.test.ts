@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_COMMODITIES, DISTRICT_IDS, MANDI_UNIT, isRealDate } from '@agrixore/shared';
+import { DEFAULT_COMMODITIES, DISTRICT_IDS, MANDI_UNIT, isRealDate } from '@agrixor/shared';
 import { CatalogService } from '../admin/catalogService';
 import { AMIS_SOURCE, BUNDLED_CROPS, BUNDLED_MARKETS, BUNDLED_PRICES, ensureBundledPrices } from './bundled';
 import { InMemoryMandiRepo } from './inMemoryRepo';
