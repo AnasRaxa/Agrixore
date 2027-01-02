@@ -9,10 +9,12 @@ export function evaluateTargets(rows: PriceRow[], targets: PriceTarget[]): Targe
   const hits: TargetHit[] = [];
   for (const target of targets) {
     if (!target.active) continue;
-    const row = rows.find((r) => !r.sample && r.commodityId === target.commodityId && r.districtId === target.district);
-    if (!row) continue;
-    const met = target.direction === 'above' ? row.modal >= target.target : row.modal <= target.target;
-    if (met) hits.push({ target, row });
+    // A district can have several mandis: report the best price for the farmer's direction.
+    const sign = target.direction === 'above' ? 1 : -1;
+    const row = rows
+      .filter((r) => !r.sample && r.commodityId === target.commodityId && r.districtId === target.district)
+      .sort((a, b) => sign * (b.modal - a.modal))[0];
+    if (row && sign * (row.modal - target.target) >= 0) hits.push({ target, row });
   }
   return hits;
 }

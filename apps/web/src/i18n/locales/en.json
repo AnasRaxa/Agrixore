@@ -132,6 +132,7 @@
     "delete": "Delete this scan",
     "confirmDelete": "Delete this scan?",
     "notFound": "This scan was not found.",
+    "callHelpline": "Call Punjab agriculture helpline",
     "shareText": "Agrixore: {{crop}}, {{headline}} ({{percent}}% sure). Advisory only.",
     "model": "Model {{version}}",
     "experimentalTitle": "Experimental model",

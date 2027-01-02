@@ -20,6 +20,8 @@ export function marketRouter(market: MarketService): Router {
   const router = Router();
   // Only failed attempts count, so farmers are not locked out by their own sign-ins.
   const authLimiter = limiter(15, 10, 'Too many attempts. Try again in a few minutes.', true);
+  // Successful signups count too, so one address cannot mass-create accounts to report-hide content.
+  const signupLimiter = limiter(60, 10, 'Too many new accounts from this network. Try again later.');
   const postLimiter = limiter(60, 20, 'Too many ads sent. Try again later.');
   const contactLimiter = limiter(60, 60, 'Too many numbers opened. Try again later.');
   const reportLimiter = limiter(60, 20, 'Too many reports. Try again later.');
@@ -33,7 +35,7 @@ export function marketRouter(market: MarketService): Router {
   };
 
   // ---- account
-  router.post('/auth/signup', noStore, authLimiter, async (req, res) => {
+  router.post('/auth/signup', noStore, signupLimiter, async (req, res) => {
     res.status(201);
     ok(res, await market.signUp(signUpSchema.parse(req.body)));
   });

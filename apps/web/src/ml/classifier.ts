@@ -38,7 +38,11 @@ function call(worker: Worker, request: WorkerCall, transfer: Transferable[] = []
 
 async function loadEngine(): Promise<Engine> {
   const manifest = await readManifest();
-  if (!manifest) return { kind: 'demo' };
+  // Invented results are for local development only. A real app must fail and let the farmer retry.
+  if (!manifest) {
+    if (import.meta.env.DEV) return { kind: 'demo' };
+    throw new Error('Model could not be loaded');
+  }
   const worker = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' });
   worker.onmessage = (event: MessageEvent<WorkerResponse>) => {
     pending.get(event.data.id)?.resolve(event.data);

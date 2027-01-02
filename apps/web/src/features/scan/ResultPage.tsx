@@ -1,7 +1,7 @@
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useTranslation } from 'react-i18next';
-import { BadgeCheck, FlaskConical, Share2, ScanLine, ShieldAlert, Trash2, TriangleAlert, Info, CircleHelp } from 'lucide-react';
+import { BadgeCheck, FlaskConical, Phone, Share2, ScanLine, ShieldAlert, Trash2, TriangleAlert, Info, CircleHelp } from 'lucide-react';
 import type { DiseaseContent, ScanState } from '@agrixore/shared';
 import { Button, buttonClass } from '../../components/Button';
 import { BlobImage } from '../../components/BlobImage';
@@ -60,7 +60,11 @@ export function ResultPage() {
   }
 
   const actions = (
-      <div className="grid gap-3 pt-1 sm:grid-cols-3 lg:grid-cols-1">
+      <div className="grid gap-3 pt-1 sm:grid-cols-2 lg:grid-cols-1">
+        <a href="tel:080017000" className={buttonClass('soft')}>
+          <Phone aria-hidden="true" className="size-5" />
+          {t('result.callHelpline')}
+        </a>
         <Button
           onClick={() =>
             void shareText(t('result.shareText', { crop: t(`crops.${scan.crop}`), headline, percent }))

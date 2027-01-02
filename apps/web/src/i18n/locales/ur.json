@@ -132,6 +132,7 @@
     "delete": "یہ اسکین حذف کریں",
     "confirmDelete": "کیا یہ اسکین حذف کریں؟",
     "notFound": "یہ اسکین نہیں ملا۔",
+    "callHelpline": "پنجاب زرعی ہیلپ لائن پر کال کریں",
     "shareText": "ایگریکسور: {{crop}}، {{headline}} ({{percent}}٪ یقین)۔ صرف رہنمائی۔",
     "model": "ماڈل {{version}}",
     "experimentalTitle": "تجرباتی ماڈل",
