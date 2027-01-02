@@ -154,7 +154,9 @@
     "caution": {
       "title": "Check this result carefully",
       "body": "In our tests on real field photos, the model often got this result wrong. Look closely at the plant and confirm with an agriculture expert before you act."
-    }
+    },
+    "listen": "Listen",
+    "stop": "Stop"
   },
   "history": {
     "title": "Scan history",
@@ -207,6 +209,12 @@
       "heavyRain": "Heavy rain expected on {{count}} days, starting {{day}}",
       "frost": "Frost possible on {{count}} days, starting {{day}}",
       "heatwave": "Very hot weather expected on {{count}} days, starting {{day}}"
+    },
+    "spray": "Spraying today",
+    "sprayAdvice": {
+      "rain": "Wait: rain may wash the spray off.",
+      "wind": "Wait: too windy, the spray will drift.",
+      "ok": "Weather looks suitable. Check again before you start."
     }
   },
   "mandi": {

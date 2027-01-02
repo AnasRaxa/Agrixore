@@ -1,5 +1,7 @@
 # Agrixore — Product Requirements (PRODUCT.md)
 
+> **Status (January 2027):** the repository exists and now includes farmer accounts, a marketplace and a community. Where older text below says these are out of scope or not built, this note and the code take priority.
+
 > **Status:** Draft v1.0 · **Owner:** Anas (solo developer, final-year BSCS FYP) · **Last updated:** 2026-10-08
 >
 > **Purpose of this file:** the single source of truth for **WHAT** Agrixore is and what it must do.

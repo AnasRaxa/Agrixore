@@ -10,6 +10,7 @@ import { formatNumber, formatTime, isStale, todayInKarachi } from '../../lib/for
 import { cn } from '../../lib/cn';
 import { describeAlert, dayLabel } from './describeAlert';
 import { conditionFromCode, irrigationAdvice, isRainingCode, weatherAlerts } from './rules';
+import { sprayAdvice } from './spray';
 import { useForecast } from './useForecast';
 
 export function WeatherPage() {
@@ -35,6 +36,8 @@ export function WeatherPage() {
   const rainingNow = !!data && !!record && !isStale(record.fetchedAt, 3) && isRainingCode(data.current.code);
   // Advice is only given from a forecast that is not out of date: an old forecast must not tell anyone to skip or do watering.
   const advice = data && !stale ? irrigationAdvice(data.daily, today, { rainingNow }) : null;
+  const todayRow = data?.daily.find((d) => d.date === today);
+  const spray = data && advice && todayRow ? sprayAdvice(data.current.wind, todayRow, rainingNow) : null;
   const alerts = data ? weatherAlerts(data.daily, today) : [];
 
   return (
@@ -98,6 +101,7 @@ export function WeatherPage() {
                   {t('weather.adviceUnavailable')}
                 </Notice>
               )}
+              {spray && <Notice tone={spray === 'ok' ? undefined : 'warn'} title={t('weather.spray')}>{t(`weather.sprayAdvice.${spray}`)}</Notice>}
               {alerts.map((a) => (
                 <Notice key={`${a.type}-${a.date}`} tone="warn" icon={<TriangleAlert aria-hidden="true" className="size-5" />}>
                   {describeAlert(a, lang, t)}

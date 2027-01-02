@@ -14,6 +14,7 @@ import { shareText } from '../../lib/share';
 import { getContent } from '../../ml/content';
 import { ltr } from '../../lib/bidi';
 import { cn } from '../../lib/cn';
+import { ListenButton } from './ListenButton';
 import { CropNotice } from './CropNotice';
 import { scanHeadline } from './describe';
 
@@ -67,7 +68,7 @@ export function ResultPage() {
         </a>
         <Button
           onClick={() =>
-            void shareText(t('result.shareText', { crop: t(`crops.${scan.crop}`), headline, percent }))
+            void shareText(t('result.shareText', { crop: t(`crops.${scan.crop}`), headline, percent }), new File([scan.image], 'agrixore-scan.jpg', { type: scan.image.type || 'image/jpeg' }))
           }
         >
           <Share2 aria-hidden="true" className="size-5" />
@@ -126,6 +127,7 @@ export function ResultPage() {
           </div>
         )}
         {hasHelp && <p className="text-muted">{t(helpKey)}</p>}
+        <ListenButton lang={lang} text={[headline, ...(showReport && content ? [content.summary[lang], ...content.prevention[lang]] : [])].join('. ')} />
       </header>
       <div className="hidden lg:block">{actions}</div>
       </div>

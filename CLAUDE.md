@@ -1,5 +1,7 @@
 # CLAUDE.md — Instructions for AI coding tools (Agrixore)
 
+> **Status (January 2027):** the repository exists and now includes farmer accounts, a marketplace and a community. Where older text below says these are out of scope or not built, this note and the code take priority.
+
 This file is read automatically by Claude Code and is also intended for other AI coding tools (Cursor, Copilot, etc.). Follow it strictly.
 
 ## 1. What this project is
